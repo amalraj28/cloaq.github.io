@@ -1,9 +1,0 @@
-services:
-  cloaq:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: cloaq
-    ports:
-      - "8000:8000"
-    restart: unless-stopped

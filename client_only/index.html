@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloaQ - Quantum Circuit Encryption</title>
+    <!-- Quantum simulation library (bundled locally for offline use) -->
+    <script src="./quantum-circuit.min.js"></script>
+    <style>
+/* ============================================================
+   CSS — Design tokens, layout, components
+   ============================================================ */
+
+:root {
+    /* Core palette */
+    --background: hsl(220 25% 8%);
+    --foreground: hsl(180 100% 95%);
+    --card: hsl(220 20% 12%);
+    --card-foreground: hsl(180 100% 95%);
+    --primary: hsl(185 100% 55%);
+    --primary-foreground: hsl(220 25% 8%);
+    --secondary: hsl(210 50% 25%);
+    --secondary-foreground: hsl(180 100% 95%);
+    --muted: hsl(220 15% 20%);
+    --muted-foreground: hsl(180 30% 65%);
+    --accent: hsl(185 100% 45%);
+    --accent-foreground: hsl(220 25% 8%);
+    --destructive: hsl(0 70% 50%);
+    --border: hsl(220 20% 18%);
+    --input: hsl(220 20% 15%);
+    --ring: hsl(185 100% 55%);
+    --radius: 0.75rem;
+    /* Quantum theme */
+    --quantum: hsl(174 71% 56%);
+    --quantum-glow: hsl(185 100% 55%);
+    --quantum-surface: hsl(220 20% 12%);
+    --quantum-border: hsl(185 100% 55% / 0.3);
+    /* Gradients */
+    --gradient-quantum: linear-gradient(135deg, hsl(185 100% 45%), hsl(210 100% 50%));
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Layout */
+.container { max-width: 48rem; margin: 0 auto; padding: 1.5rem; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-col { display: flex; flex-direction: column; }
+.gap-1 { gap: 0.25rem; }
+.gap-2 { gap: 0.5rem; }
+.gap-3 { gap: 0.75rem; }
+.gap-4 { gap: 1rem; }
+.gap-6 { gap: 1.5rem; }
+.text-center { text-align: center; }
+.w-full { width: 100%; }
+.min-h-screen { min-height: 100vh; }
+.relative { position: relative; }
+.overflow-auto { overflow: auto; }
+
+/* Cards */
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+}
+.card-quantum {
+    background: hsl(220 20% 12% / 0.5);
+    border-color: var(--quantum-border);
+    box-shadow: 0 0 20px hsl(185 100% 55% / 0.3), 0 0 40px hsl(185 100% 55% / 0.1);
+    backdrop-filter: blur(8px);
+}
+.card-accent {
+    background: hsl(185 100% 45% / 0.05);
+    border-color: hsl(185 100% 55% / 0.3);
+    box-shadow: 0 0 20px hsl(185 100% 55% / 0.3), 0 0 40px hsl(185 100% 55% / 0.1);
+    backdrop-filter: blur(8px);
+}
+
+/* Typography */
+h1 { font-size: 3rem; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.5rem; font-weight: 700; }
+h3 { font-size: 0.875rem; font-weight: 500; }
+.muted { color: var(--muted-foreground); }
+.quantum-text { color: var(--quantum-glow); }
+.accent-text { color: var(--accent); }
+
+/* Logo */
+.logo {
+    font-size: 3.5rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    background: var(--gradient-quantum);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: logo-glow 3s ease-in-out infinite alternate;
+}
+@keyframes logo-glow {
+    from { filter: drop-shadow(0 0 10px hsl(185 100% 55% / 0.3)); }
+    to   { filter: drop-shadow(0 0 25px hsl(185 100% 55% / 0.6)); }
+}
+
+/* Buttons */
+button {
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    padding: 0.75rem 1.5rem;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: 0 0 30px hsl(185 100% 55% / 0.5), 0 0 60px hsl(185 100% 55% / 0.2);
+}
+.btn-primary:hover:not(:disabled) { background: hsl(185 100% 50%); }
+.btn-accent {
+    background: var(--accent);
+    color: var(--accent-foreground);
+    box-shadow: 0 0 30px hsl(185 100% 55% / 0.5), 0 0 60px hsl(185 100% 55% / 0.2);
+}
+.btn-accent:hover:not(:disabled) { background: hsl(185 100% 40%); }
+.btn-outline {
+    background: transparent;
+    color: var(--foreground);
+    border: 1px solid var(--quantum-border);
+}
+.btn-outline:hover:not(:disabled) { background: hsl(185 100% 55% / 0.1); }
+.btn-ghost {
+    background: transparent;
+    color: var(--quantum-glow);
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+.btn-ghost:hover { background: hsl(185 100% 55% / 0.1); }
+.btn-lg { padding: 1.25rem; font-size: 1.125rem; }
+.btn-sm { padding: 0.375rem 0.75rem; font-size: 0.875rem; }
+
+/* Form elements */
+textarea, input[type="text"] {
+    width: 100%;
+    background: var(--input);
+    color: var(--foreground);
+    border: 1px solid var(--quantum-border);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+    font-family: inherit;
+    font-size: 0.875rem;
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+}
+textarea:focus, input[type="text"]:focus {
+    border-color: var(--quantum-glow);
+    box-shadow: 0 0 15px hsl(185 100% 55% / 0.2);
+}
+
+/* Tabs */
+.tabs-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--muted);
+    border-radius: var(--radius);
+    padding: 0.25rem;
+    margin-bottom: 1rem;
+}
+.tab-btn {
+    padding: 0.5rem 1rem;
+    border-radius: calc(var(--radius) - 0.25rem);
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: none;
+}
+.tab-btn.active {
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+/* Step indicators */
+.steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 2rem;
+}
+.step-circle {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--muted-foreground);
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+}
+.step-circle.active {
+    border-color: var(--quantum-glow);
+    color: var(--quantum-glow);
+    background: hsl(185 100% 55% / 0.2);
+    box-shadow: 0 0 20px hsl(185 100% 55% / 0.3);
+}
+.step-circle.done {
+    border-color: var(--quantum-glow);
+    background: hsl(185 100% 55% / 0.2);
+    color: var(--quantum-glow);
+}
+.step-arrow {
+    width: 2rem;
+    height: 2rem;
+    color: var(--muted-foreground);
+    margin: 0 1rem;
+    flex-shrink: 0;
+    transition: color 0.3s;
+}
+.step-arrow.active { color: var(--quantum-glow); }
+.step-labels {
+    display: flex;
+    justify-content: center;
+    gap: 4rem;
+    margin-bottom: 2rem;
+}
+.step-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    transition: color 0.3s;
+}
+.step-label.active { color: var(--quantum-glow); }
+
+/* Data display boxes */
+.data-box {
+    background: var(--input);
+    border: 1px solid var(--quantum-border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    font-size: 0.875rem;
+    max-height: 8rem;
+    overflow: auto;
+}
+.data-box strong { color: var(--quantum-glow); }
+.data-box pre {
+    white-space: pre;
+    font-family: inherit;
+    margin: 0;
+}
+.data-box-accent {
+    background: hsl(185 100% 45% / 0.05);
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 30px hsl(185 100% 55% / 0.5), 0 0 60px hsl(185 100% 55% / 0.2);
+}
+
+/* Charts */
+.chart-container {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    align-items: flex-end;
+    height: 250px;
+    overflow-x: auto;
+    padding: 0 0.5rem;
+}
+.chart-bar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 3rem;
+}
+.chart-bar {
+    width: 3rem;
+    border-radius: 0.5rem 0.5rem 0 0;
+    transition: height 0.5s ease;
+}
+.chart-count {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+}
+.chart-label {
+    font-size: 0.75rem;
+    color: var(--quantum-glow);
+    text-align: center;
+    word-break: break-all;
+    max-width: 3rem;
+}
+
+/* SVG circuit container */
+.circuit-svg-container {
+    border: 1px solid var(--quantum-border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    overflow-x: auto;
+    background: hsl(220 20% 10%);
+    margin-top: 0.5rem;
+    display: none;
+}
+.circuit-svg-container svg { max-width: 100%; height: auto; }
+
+/* Toast notifications */
+#toast-container {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.toast {
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #fff;
+    animation: toast-in 0.3s ease;
+    max-width: 22rem;
+}
+.toast-success { background: hsl(174 71% 40%); }
+.toast-error { background: hsl(0 70% 50%); }
+.toast-info { background: hsl(210 50% 45%); }
+.toast-fade-out { animation: toast-out 0.5s ease forwards; }
+@keyframes toast-in { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+@keyframes toast-out { from { opacity: 1; } to { opacity: 0; transform: translateY(-1rem); } }
+
+/* Progress bar */
+.progress-bar-container {
+    width: 100%;
+    height: 0.25rem;
+    background: var(--muted);
+    border-radius: 0.125rem;
+    margin-top: 0.5rem;
+    overflow: hidden;
+    display: none;
+}
+.progress-bar-container.active { display: block; }
+.progress-bar {
+    height: 100%;
+    background: var(--quantum-glow);
+    border-radius: 0.125rem;
+    transition: width 0.1s ease;
+    width: 0%;
+}
+
+/* Spinner */
+.spinner {
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid currentColor;
+    border-bottom-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Section transitions */
+.section-hidden { display: none; }
+.section-visible { display: block; animation: fade-in 0.5s ease; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: translateY(0); } }
+
+/* Bounce arrow */
+.bounce-arrow {
+    animation: bounce 1.5s infinite;
+    color: var(--quantum-glow);
+    font-size: 2rem;
+}
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(0.5rem); } }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .step-labels { gap: 2rem; }
+    h1 { font-size: 2rem; }
+    .logo { font-size: 2.5rem; }
+    .container { padding: 1rem; }
+}
+    </style>
+</head>
+<body>
+<!-- ============================================================
+     HTML — Page structure
+     ============================================================ -->
+
+<div id="toast-container"></div>
+
+<div class="min-h-screen container">
+    <!-- Header -->
+    <header style="text-align:center; margin-bottom:3rem; padding-top:1.5rem;">
+        <div class="logo">CloaQ</div>
+        <p class="muted" style="font-size:1.125rem; max-width:36rem; margin:1.5rem auto 0;">
+            Quantum encryption (Q) meets classical decryption (Cl) &mdash; Visualize and secure your quantum circuits
+        </p>
+    </header>
+
+    <!-- Direct Decryption Section -->
+    <section class="card card-accent" style="margin-bottom:2rem;">
+        <div class="flex-center gap-3" style="justify-content:flex-start; margin-bottom:0.5rem;">
+            <span style="font-size:1.5rem;">&#128275;</span>
+            <h2>Direct Decryption</h2>
+        </div>
+        <p class="muted" style="font-size:0.875rem; margin-bottom:1rem;">
+            Already have encrypted measurements from a previous session? Decrypt them directly here.
+        </p>
+        <div class="grid-2" style="margin-bottom:1rem;">
+            <div class="flex-col gap-2">
+                <label style="font-size:0.875rem; font-weight:500; color:var(--accent);">Encrypted Measurements</label>
+                <textarea id="direct-measurements" rows="4" placeholder='Enter encrypted measurement outputs (e.g., {"101": 487, "010": 537})'></textarea>
+            </div>
+            <div class="flex-col gap-2">
+                <label style="font-size:0.875rem; font-weight:500; color:var(--accent);">Encryption Key</label>
+                <textarea id="direct-key" rows="4" placeholder="Enter the encryption key"></textarea>
+            </div>
+        </div>
+        <button id="btn-direct-decrypt" class="btn-accent btn-lg w-full" onclick="handleDirectDecrypt()">
+            &#128275; Decrypt Measurements
+        </button>
+
+        <!-- Direct decryption results -->
+        <div id="direct-results" class="section-hidden" style="margin-top:1.5rem;">
+            <div class="grid-2 gap-6">
+                <div>
+                    <h3 class="quantum-text" style="margin-bottom:0.5rem;">Encrypted Measurement Outputs</h3>
+                    <div id="direct-chart-encrypted"></div>
+                </div>
+                <div>
+                    <h3 class="accent-text" style="margin-bottom:0.5rem;">Decrypted Measurement Outputs</h3>
+                    <div id="direct-chart-decrypted"></div>
+                </div>
+            </div>
+            <div class="data-box" style="margin-top:1rem;">
+                <strong>Decrypted Results</strong>
+                <pre id="direct-decrypted-output"></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Step Indicators -->
+    <div class="steps">
+        <div id="step-1-circle" class="step-circle active">1</div>
+        <svg id="arrow-1" class="step-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div id="step-2-circle" class="step-circle">2</div>
+        <svg id="arrow-2" class="step-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div id="step-3-circle" class="step-circle">3</div>
+    </div>
+    <div class="step-labels">
+        <span id="label-1" class="step-label active">Input</span>
+        <span id="label-2" class="step-label">Encrypt</span>
+        <span id="label-3" class="step-label">Decrypt</span>
+    </div>
+
+    <!-- Step 1: Input Circuit -->
+    <section id="section-step1" class="card card-quantum">
+        <div class="flex-center gap-3" style="justify-content:flex-start; margin-bottom:1rem;">
+            <span style="font-size:1.5rem;">&#9889;</span>
+            <h2>Step 1: Input Circuit</h2>
+        </div>
+
+        <div class="tabs-list">
+            <button id="tab-text" class="tab-btn active" onclick="switchTab('text')">QASM Text</button>
+            <button id="tab-file" class="tab-btn" onclick="switchTab('file')">Upload File</button>
+        </div>
+
+        <div id="input-text" style="margin-bottom:1rem;">
+            <textarea id="qasm-input" rows="8" style="min-height:150px;"></textarea>
+        </div>
+
+        <div id="input-file" style="display:none; margin-bottom:1rem;">
+            <input type="file" id="file-upload" accept=".qasm" style="display:none;" onchange="handleFileUpload(event)">
+            <button class="btn-outline btn-lg w-full" onclick="document.getElementById('file-upload').click()">
+                &#128228; Upload QASM File
+            </button>
+            <div id="file-preview" style="display:none; margin-top:0.75rem;">
+                <p class="muted" style="font-size:0.875rem; margin-bottom:0.5rem;">Loaded circuit:</p>
+                <div class="data-box" style="max-height:10rem;">
+                    <pre id="file-content"></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-bar-container" id="encrypt-progress-container">
+            <div class="progress-bar" id="encrypt-progress"></div>
+        </div>
+
+        <button id="btn-encrypt" class="btn-primary btn-lg w-full" onclick="handleEncrypt()" style="margin-top:1rem;">
+            &#128274; Encrypt Circuit
+        </button>
+    </section>
+
+    <!-- Step 2: Encryption Results -->
+    <section id="section-step2" class="section-hidden" style="margin-top:2rem;">
+        <div class="flex-center" style="margin-bottom:1rem;">
+            <span class="bounce-arrow">&#11015;</span>
+        </div>
+        <div class="card card-quantum">
+            <div class="flex-center gap-3" style="justify-content:flex-start; margin-bottom:1rem;">
+                <span style="font-size:1.5rem;">&#128274;</span>
+                <h2>Step 2: Encryption Results</h2>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:1rem;">
+                <div>
+                    <div class="flex-center" style="justify-content:space-between; margin-bottom:0.25rem;">
+                        <label style="font-size:0.875rem; font-weight:500; color:var(--quantum-glow);">Original Measurements</label>
+                        <button class="btn-ghost btn-sm" onclick="copyToClipboard('orig-results','Original measurements')">&#128203;</button>
+                    </div>
+                    <div class="data-box"><pre id="orig-results"></pre></div>
+                </div>
+                <div>
+                    <div class="flex-center" style="justify-content:space-between; margin-bottom:0.25rem;">
+                        <label style="font-size:0.875rem; font-weight:500; color:var(--quantum-glow);">Encryption Key</label>
+                        <button class="btn-ghost btn-sm" onclick="copyToClipboard('enc-key','Encryption key')">&#128203;</button>
+                    </div>
+                    <div class="data-box"><pre id="enc-key"></pre></div>
+                </div>
+                <div>
+                    <div class="flex-center" style="justify-content:space-between; margin-bottom:0.25rem;">
+                        <label style="font-size:0.875rem; font-weight:500; color:var(--quantum-glow);">Encrypted Measurements</label>
+                        <button class="btn-ghost btn-sm" onclick="copyToClipboard('enc-results','Encrypted measurements')">&#128203;</button>
+                    </div>
+                    <div class="data-box"><pre id="enc-results"></pre></div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:1rem;">
+                <button class="btn-outline btn-lg" onclick="toggleCircuit('orig')">&#128444; View Original Circuit</button>
+                <button class="btn-outline btn-lg" onclick="toggleCircuit('enc')">&#128444; View Encrypted Circuit</button>
+            </div>
+
+            <div id="orig-circuit-svg" class="circuit-svg-container"></div>
+            <div id="enc-circuit-svg" class="circuit-svg-container"></div>
+
+            <div style="margin:1.5rem 0;">
+                <h3 class="quantum-text" style="margin-bottom:0.5rem;">Original Measurement Outputs</h3>
+                <div id="orig-chart"></div>
+            </div>
+            <div style="margin-bottom:1.5rem;">
+                <h3 class="quantum-text" style="margin-bottom:0.5rem;">Encrypted Measurement Outputs</h3>
+                <div id="enc-chart"></div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:1rem;">
+                <button class="btn-outline btn-lg" onclick="downloadEncryptedQASM()">&#128229; Download Encrypted QASM</button>
+                <button class="btn-outline btn-lg" onclick="downloadOriginalQASM()">&#128229; Download Original QASM</button>
+            </div>
+
+            <button id="btn-decrypt" class="btn-accent btn-lg w-full" onclick="handleDecrypt()">
+                &#128275; Decrypt Circuit
+            </button>
+        </div>
+    </section>
+
+    <!-- Step 3: Decryption Results -->
+    <section id="section-step3" class="section-hidden" style="margin-top:2rem;">
+        <div class="flex-center" style="margin-bottom:1rem;">
+            <span class="bounce-arrow" style="color:var(--accent);">&#11015;</span>
+        </div>
+        <div class="card card-accent">
+            <div class="flex-center gap-3" style="justify-content:flex-start; margin-bottom:1rem;">
+                <span style="font-size:1.5rem;">&#128275;</span>
+                <h2>Step 3: Decryption Complete</h2>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:1rem;">
+                <div>
+                    <div class="flex-center" style="justify-content:space-between; margin-bottom:0.25rem;">
+                        <label style="font-size:0.875rem; font-weight:500; color:var(--accent);">Encrypted Measurements</label>
+                        <button class="btn-ghost btn-sm" onclick="copyToClipboard('dec-enc-results','Encrypted measurements')">&#128203;</button>
+                    </div>
+                    <div class="data-box data-box-accent"><pre id="dec-enc-results"></pre></div>
+                </div>
+                <div>
+                    <div class="flex-center" style="justify-content:space-between; margin-bottom:0.25rem;">
+                        <label style="font-size:0.875rem; font-weight:500; color:var(--accent);">Key</label>
+                        <button class="btn-ghost btn-sm" onclick="copyToClipboard('dec-key','Key')">&#128203;</button>
+                    </div>
+                    <div class="data-box data-box-accent"><pre id="dec-key"></pre></div>
+                </div>
+                <div>
+                    <div class="flex-center" style="justify-content:space-between; margin-bottom:0.25rem;">
+                        <label style="font-size:0.875rem; font-weight:500; color:var(--accent);">Decrypted Measurements</label>
+                        <button class="btn-ghost btn-sm" onclick="copyToClipboard('dec-results','Decrypted output')">&#128203;</button>
+                    </div>
+                    <div class="data-box data-box-accent"><pre id="dec-results"></pre></div>
+                </div>
+            </div>
+
+            <div style="margin:1.5rem 0;">
+                <h3 class="quantum-text" style="margin-bottom:0.5rem;">Encrypted Measurement Outputs</h3>
+                <div id="dec-chart-enc"></div>
+            </div>
+            <div style="margin-bottom:1.5rem;">
+                <h3 class="accent-text" style="margin-bottom:0.5rem;">Decrypted Measurement Outputs</h3>
+                <div id="dec-chart-dec"></div>
+            </div>
+
+            <button class="btn-outline btn-lg w-full" onclick="resetAll()">
+                Start New Circuit
+            </button>
+        </div>
+    </section>
+
+    <div style="height:5rem;"></div>
+</div>
+
+<!-- ============================================================
+     JavaScript — Application logic
+     ============================================================ -->
+<script>
+// ============================================================
+// Constants
+// ============================================================
+var GATE_INDEX = { 0: "x", 1: "cx", 2: "swap", 3: "ccx", 4: "cswap", 5: "s" };
+var QUBIT_COUNT = { x: 1, cx: 2, swap: 2, ccx: 3, cswap: 3, s: 1 };
+var DEFAULT_KEY_SIZE = 20;
+var DEFAULT_SHOTS = 1024;
+
+var DEFAULT_QASM =
+    'OPENQASM 2.0;\n' +
+    'include "qelib1.inc";\n\n' +
+    'qreg q[3];\n' +
+    'creg c[3];\n\n' +
+    '// Random single-qubit rotations\n' +
+    'h q[0];\n' +
+    'rx(1.234) q[1];\n' +
+    'rz(0.872) q[2];\n\n' +
+    '// Random entangling gates\n' +
+    'cx q[0], q[1];\n' +
+    'cz q[1], q[2];\n\n' +
+    '// More random single-qubit gates\n' +
+    'x q[0];\n' +
+    'ry(2.513) q[2];\n\n' +
+    '// Measurement\n' +
+    'measure q -> c;\n';
+
+// ============================================================
+// State
+// ============================================================
+var state = {
+    currentStep: 1,
+    circuitInput: DEFAULT_QASM,
+    // Encryption results
+    originalResult: null,
+    encryptedResult: null,
+    encryptionKey: null,
+    originalCircuit: null,   // QuantumCircuit object
+    encryptedCircuit: null,  // QuantumCircuit object
+    originalSVG: null,
+    encryptedSVG: null,
+    // Decryption results
+    decryptedResult: null
+};
+
+// ============================================================
+// Initialize
+// ============================================================
+document.getElementById("qasm-input").value = DEFAULT_QASM;
+
+// ============================================================
+// UI Helpers
+// ============================================================
+
+function showToast(message, type) {
+    var container = document.getElementById("toast-container");
+    var toast = document.createElement("div");
+    toast.className = "toast toast-" + (type || "info");
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(function() {
+        toast.classList.add("toast-fade-out");
+        setTimeout(function() { toast.remove(); }, 500);
+    }, 3000);
+}
+
+function copyToClipboard(elementId, label) {
+    var el = document.getElementById(elementId);
+    var text = el.textContent || el.innerText;
+    navigator.clipboard.writeText(text).then(function() {
+        showToast(label + " copied to clipboard", "success");
+    });
+}
+
+function switchTab(tab) {
+    var tabText = document.getElementById("tab-text");
+    var tabFile = document.getElementById("tab-file");
+    var inputText = document.getElementById("input-text");
+    var inputFile = document.getElementById("input-file");
+
+    if (tab === "text") {
+        tabText.classList.add("active");
+        tabFile.classList.remove("active");
+        inputText.style.display = "block";
+        inputFile.style.display = "none";
+    } else {
+        tabFile.classList.add("active");
+        tabText.classList.remove("active");
+        inputFile.style.display = "block";
+        inputText.style.display = "none";
+    }
+}
+
+function handleFileUpload(event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    if (!file.name.endsWith(".qasm")) {
+        showToast("Please upload a .qasm file", "error");
+        return;
+    }
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        state.circuitInput = e.target.result;
+        document.getElementById("qasm-input").value = state.circuitInput;
+        document.getElementById("file-content").textContent = state.circuitInput;
+        document.getElementById("file-preview").style.display = "block";
+        showToast("QASM file loaded successfully", "success");
+    };
+    reader.readAsText(file);
+}
+
+function toggleCircuit(type) {
+    var el = document.getElementById(type === "orig" ? "orig-circuit-svg" : "enc-circuit-svg");
+    el.style.display = el.style.display === "block" ? "none" : "block";
+}
+
+function setButtonLoading(btnId, loading, text) {
+    var btn = document.getElementById(btnId);
+    btn.disabled = loading;
+    if (loading) {
+        btn.innerHTML = '<span class="spinner"></span> ' + text + "...";
+    }
+}
+
+function updateSteps(step) {
+    state.currentStep = step;
+    for (var i = 1; i <= 3; i++) {
+        var circle = document.getElementById("step-" + i + "-circle");
+        var label = document.getElementById("label-" + i);
+        circle.className = "step-circle";
+        label.className = "step-label";
+        if (i < step) {
+            circle.className = "step-circle done";
+            circle.innerHTML = "&#10003;";
+        } else if (i === step) {
+            circle.className = "step-circle active";
+            circle.innerHTML = i;
+        } else {
+            circle.innerHTML = i;
+        }
+        if (i <= step) {
+            label.className = "step-label active";
+        }
+    }
+    for (var j = 1; j <= 2; j++) {
+        var arrow = document.getElementById("arrow-" + j);
+        arrow.className = j < step ? "step-arrow active" : "step-arrow";
+    }
+
+    document.getElementById("section-step2").className = step >= 2 ? "section-visible" : "section-hidden";
+    document.getElementById("section-step2").style.marginTop = step >= 2 ? "2rem" : "";
+    document.getElementById("section-step3").className = step >= 3 ? "section-visible" : "section-hidden";
+    document.getElementById("section-step3").style.marginTop = step >= 3 ? "2rem" : "";
+}
+
+// ============================================================
+// QASM Parsing
+// ============================================================
+
+function parseQASM(qasmString) {
+    var circuit = new QuantumCircuit();
+    var errors = [];
+    circuit.importQASM(qasmString, function(errs) {
+        errors = errs || [];
+    });
+    if (errors.length > 0) {
+        throw new Error("QASM parse errors: " + errors.join("; "));
+    }
+    return circuit;
+}
+
+// ============================================================
+// Simulation (multi-shot)
+// ============================================================
+
+function getBitstring(circuit) {
+    var cregs = circuit.getCregs();
+    var cregNames = Object.keys(cregs);
+    if (cregNames.length > 0) {
+        var totalBits = circuit.numQubits;
+        var bits = [];
+        cregNames.sort();
+        // getCregs() returns bit-packed integers, convert to binary string
+        for (var r = 0; r < cregNames.length; r++) {
+            var val = cregs[cregNames[r]];
+            if (typeof val === "number") {
+                var bin = val.toString(2).padStart(totalBits, "0");
+                bits.push(bin);
+            } else if (Array.isArray(val)) {
+                bits.push(val.join(""));
+            } else {
+                bits.push(String(val));
+            }
+        }
+        return bits.join("");
+    } else {
+        return circuit.measureAll().join("");
+    }
+}
+
+function simulateShotsAsync(circuit, shots, onProgress, onComplete) {
+    var counts = {};
+    var savedData = circuit.save();
+    var batchSize = 50;
+    var completed = 0;
+
+    function runBatch() {
+        var end = Math.min(completed + batchSize, shots);
+        for (var i = completed; i < end; i++) {
+            var fresh = new QuantumCircuit();
+            fresh.load(savedData);
+            fresh.run();
+            var bs = getBitstring(fresh);
+            counts[bs] = (counts[bs] || 0) + 1;
+        }
+        completed = end;
+        if (onProgress) onProgress(completed, shots);
+        if (completed < shots) {
+            setTimeout(runBatch, 0);
+        } else {
+            onComplete(counts);
+        }
+    }
+    runBatch();
+}
+
+// ============================================================
+// Encryption Algorithm
+// Port of backend/app/domain/qcircuit.py encrypt() + encryption.py encrypt_qc()
+// ============================================================
+
+function randomSample(max, count) {
+    var arr = [];
+    for (var i = 0; i < max; i++) arr.push(i);
+    for (var i = arr.length - 1; i > 0 && i >= arr.length - count; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr.slice(arr.length - count);
+}
+
+function applyEncryptionGates(circuit, keySize, effectiveQubits) {
+    var rem = keySize;
+    var keyParts = [];
+    var gateKeys = Object.keys(GATE_INDEX);
+
+    while (rem > 0) {
+        var idx = Math.floor(Math.random() * gateKeys.length);
+        var gate = GATE_INDEX[idx];
+        var contr = QUBIT_COUNT[gate] + 1;
+
+        if ((rem - contr === 0 || rem - contr > 1) && (contr - 1) <= effectiveQubits) {
+            var qubits = randomSample(effectiveQubits, contr - 1);
+            circuit.appendGate(gate, qubits);
+            var part = idx + "#" + qubits.join("|");
+            keyParts.push(part);
+            rem -= contr;
+        }
+    }
+    return keyParts.join("@");
+}
+
+function encryptCircuit(originalCircuit, keySize) {
+    var savedData = originalCircuit.save();
+    var numQubits = originalCircuit.numQubits;
+
+    // savedData.gates is indexed as gates[wire][col]
+    var gates = savedData.gates;
+    var numWires = gates.length;
+    var numCols = 0;
+    for (var w = 0; w < numWires; w++) {
+        if (gates[w] && gates[w].length > numCols) numCols = gates[w].length;
+    }
+
+    // Identify measured wires from original
+    var measuredWires = {};
+    var seenIds = {};
+    for (var wire = 0; wire < numWires; wire++) {
+        for (var col = 0; col < (gates[wire] ? gates[wire].length : 0); col++) {
+            var gate = gates[wire][col];
+            if (gate && gate.name === "measure") {
+                measuredWires[wire] = true;
+            }
+        }
+    }
+    var measuredList = Object.keys(measuredWires).map(Number).sort(function(a,b){return a-b;});
+
+    // Build new circuit without measurements
+    var cleanCircuit = new QuantumCircuit(numQubits);
+
+    // Re-apply all non-measurement gates from the original
+    // Track seen gate IDs to avoid adding multi-wire gates multiple times
+    seenIds = {};
+    for (var col = 0; col < numCols; col++) {
+        // Collect all wires that have a gate at this column
+        var colGates = [];
+        for (var wire = 0; wire < numWires; wire++) {
+            if (gates[wire] && col < gates[wire].length) {
+                var gate = gates[wire][col];
+                if (gate && gate.name !== "measure" && !seenIds[gate.id]) {
+                    colGates.push({ gate: gate, wire: wire });
+                }
+            }
+        }
+        for (var gi = 0; gi < colGates.length; gi++) {
+            var gate = colGates[gi].gate;
+            var wire = colGates[gi].wire;
+
+            // For multi-wire gates, collect all wires sharing the same id at this column
+            var gateWires = [wire];
+            if (gate.connector === 0) {
+                for (var w2 = wire + 1; w2 < numWires; w2++) {
+                    if (gates[w2] && col < gates[w2].length) {
+                        var g2 = gates[w2][col];
+                        if (g2 && g2.id === gate.id) {
+                            gateWires.push(w2);
+                        }
+                    }
+                }
+            } else {
+                // This is a connector > 0, already handled by connector 0
+                seenIds[gate.id] = true;
+                continue;
+            }
+            seenIds[gate.id] = true;
+
+            var options = {};
+            if (gate.options) options = JSON.parse(JSON.stringify(gate.options));
+            if (gate.params) options.params = gate.params.slice();
+
+            try {
+                cleanCircuit.addGate(gate.name, col, gateWires, options);
+            } catch(e) {
+                // Fallback: try appendGate
+                try {
+                    cleanCircuit.appendGate(gate.name, gateWires, options);
+                } catch(e2) {
+                    // Skip unsupported gates
+                }
+            }
+        }
+    }
+
+    // Apply encryption gates
+    var key = applyEncryptionGates(cleanCircuit, keySize, numQubits);
+
+    // Re-add measurements
+    for (var m = 0; m < measuredList.length; m++) {
+        cleanCircuit.addMeasure(measuredList[m], "c", measuredList[m]);
+    }
+
+    return { circuit: cleanCircuit, key: key };
+}
+
+// ============================================================
+// Decryption Algorithm
+// Port of backend/app/domain/qcircuit.py decrypt() + encryption.py decrypt_measurements()
+// ============================================================
+
+function decryptBitstring(key, bitstring) {
+    var measurement = bitstring.split("").map(function(c) { return parseInt(c); });
+    var n = measurement.length;
+
+    if (measurement.length === 0) {
+        throw new Error("Invalid measurement result");
+    }
+
+    // Parse key into operations
+    var ops = [];
+    var items = key.split("@");
+    for (var i = 0; i < items.length; i++) {
+        if (!items[i]) continue;
+        var parts = items[i].split("#");
+        var index = parseInt(parts[0]);
+        var qubitsStr = parts[1].split("|");
+        var qubits = qubitsStr.map(function(q) { return parseInt(q); });
+        var gateName = GATE_INDEX[index];
+        ops.push({ gate: gateName, qubits: qubits });
+    }
+
+    // Process in reverse order (LIFO)
+    for (var i = ops.length - 1; i >= 0; i--) {
+        var gate = ops[i].gate;
+        var qubits = ops[i].qubits;
+        // Convert qubit indices to bit positions (Qiskit bit ordering)
+        var bitPos = qubits.map(function(x) { return n - x - 1; });
+
+        if (gate === "cx") {
+            var ctrl = bitPos[0], target = bitPos[1];
+            measurement[target] ^= measurement[ctrl];
+        } else if (gate === "ccx") {
+            var c1 = bitPos[0], c2 = bitPos[1], t = bitPos[2];
+            measurement[t] = (measurement[c1] & measurement[c2]) ^ measurement[t];
+        } else if (gate === "swap") {
+            var a = bitPos[0], b = bitPos[1];
+            var tmp = measurement[b]; measurement[b] = measurement[a]; measurement[a] = tmp;
+        } else if (gate === "cswap") {
+            var ctrl = bitPos[0], a = bitPos[1], b = bitPos[2];
+            if (measurement[ctrl] === 1) {
+                var tmp = measurement[b]; measurement[b] = measurement[a]; measurement[a] = tmp;
+            }
+        } else if (gate === "x") {
+            measurement[bitPos[0]] ^= 1;
+        }
+        // "s" gate: phase gate, no classical bit effect
+    }
+
+    return measurement.join("");
+}
+
+function decryptMeasurements(encryptedMeasurements, key) {
+    var out = {};
+    var keys = Object.keys(encryptedMeasurements);
+    for (var i = 0; i < keys.length; i++) {
+        var bitstring = keys[i];
+        var count = encryptedMeasurements[bitstring];
+        var dec = decryptBitstring(key, bitstring);
+        out[dec] = (out[dec] || 0) + count;
+    }
+    return out;
+}
+
+// ============================================================
+// Chart Rendering
+// ============================================================
+
+function renderChart(measurements, containerId, isEncrypted) {
+    var container = document.getElementById(containerId);
+    if (!container) return;
+    var entries = Object.entries(measurements);
+    if (entries.length === 0) { container.innerHTML = ""; return; }
+
+    var maxValue = 1;
+    for (var i = 0; i < entries.length; i++) {
+        if (entries[i][1] > maxValue) maxValue = entries[i][1];
+    }
+
+    var barColor = isEncrypted ? "var(--primary)" : "var(--accent)";
+    var html = '<div class="chart-container hide-scrollbar">';
+
+    // Sort by bitstring for consistent display
+    entries.sort(function(a, b) { return a[0].localeCompare(b[0]); });
+
+    for (var i = 0; i < entries.length; i++) {
+        var bitString = entries[i][0];
+        var count = entries[i][1];
+        var heightPx = Math.max(4, (count / maxValue) * 200);
+        html += '<div class="chart-bar-group">';
+        html += '<span class="chart-count">' + count + '</span>';
+        html += '<div class="chart-bar" style="height:' + heightPx + 'px;background:' + barColor + '"></div>';
+        html += '<span class="chart-label">' + bitString + '</span>';
+        html += '</div>';
+    }
+
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+// ============================================================
+// Download QASM
+// ============================================================
+
+function downloadFile(content, filename, mimeType) {
+    var blob = new Blob([content], { type: mimeType });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function downloadEncryptedQASM() {
+    if (!state.encryptedCircuit) {
+        showToast("No encrypted circuit available", "error");
+        return;
+    }
+    try {
+        var qasm = state.encryptedCircuit.exportQASM();
+        downloadFile(qasm, "encrypted_circuit.qasm", "text/plain");
+        showToast("Encrypted QASM downloaded", "success");
+    } catch(e) {
+        showToast("Export failed: " + e.message, "error");
+    }
+}
+
+function downloadOriginalQASM() {
+    if (!state.originalCircuit) {
+        showToast("No original circuit available", "error");
+        return;
+    }
+    try {
+        var qasm = state.originalCircuit.exportQASM();
+        downloadFile(qasm, "original_circuit.qasm", "text/plain");
+        showToast("Original QASM downloaded", "success");
+    } catch(e) {
+        showToast("Export failed: " + e.message, "error");
+    }
+}
+
+// ============================================================
+// Main Workflow Handlers
+// ============================================================
+
+function handleEncrypt() {
+    state.circuitInput = document.getElementById("qasm-input").value.trim();
+    if (!state.circuitInput) {
+        showToast("Please enter a quantum circuit", "error");
+        return;
+    }
+
+    setButtonLoading("btn-encrypt", true, "Encrypting");
+    var progressContainer = document.getElementById("encrypt-progress-container");
+    var progressBar = document.getElementById("encrypt-progress");
+    progressContainer.classList.add("active");
+
+    try {
+        // Parse original circuit
+        var originalCircuit = parseQASM(state.circuitInput);
+        state.originalCircuit = originalCircuit;
+
+        // Encrypt
+        var encResult = encryptCircuit(originalCircuit, DEFAULT_KEY_SIZE);
+        state.encryptedCircuit = encResult.circuit;
+        state.encryptionKey = encResult.key;
+
+        // Generate SVGs
+        try {
+            state.originalSVG = originalCircuit.exportSVG(true);
+        } catch(e) {
+            state.originalSVG = null;
+        }
+        try {
+            state.encryptedSVG = encResult.circuit.exportSVG(true);
+        } catch(e) {
+            state.encryptedSVG = null;
+        }
+
+        // Simulate original circuit
+        simulateShotsAsync(originalCircuit, DEFAULT_SHOTS,
+            function(done, total) {
+                progressBar.style.width = Math.round((done / total) * 50) + "%";
+            },
+            function(originalResults) {
+                state.originalResult = originalResults;
+
+                // Simulate encrypted circuit
+                simulateShotsAsync(encResult.circuit, DEFAULT_SHOTS,
+                    function(done, total) {
+                        progressBar.style.width = (50 + Math.round((done / total) * 50)) + "%";
+                    },
+                    function(encryptedResults) {
+                        state.encryptedResult = encryptedResults;
+
+                        // Populate Step 2 UI
+                        document.getElementById("orig-results").textContent =
+                            JSON.stringify(originalResults, null, 2);
+                        document.getElementById("enc-key").textContent = state.encryptionKey;
+                        document.getElementById("enc-results").textContent =
+                            JSON.stringify(encryptedResults, null, 2);
+
+                        // SVGs
+                        if (state.originalSVG) {
+                            document.getElementById("orig-circuit-svg").innerHTML = state.originalSVG;
+                        }
+                        if (state.encryptedSVG) {
+                            document.getElementById("enc-circuit-svg").innerHTML = state.encryptedSVG;
+                        }
+
+                        // Charts
+                        renderChart(originalResults, "orig-chart", false);
+                        renderChart(encryptedResults, "enc-chart", true);
+
+                        updateSteps(2);
+                        setButtonLoading("btn-encrypt", false, "Encrypt Circuit");
+                        document.getElementById("btn-encrypt").innerHTML = "&#128274; Encrypt Circuit";
+                        progressContainer.classList.remove("active");
+                        progressBar.style.width = "0%";
+
+                        showToast("Circuit encrypted successfully!", "success");
+                    }
+                );
+            }
+        );
+    } catch(e) {
+        setButtonLoading("btn-encrypt", false, "Encrypt Circuit");
+        document.getElementById("btn-encrypt").innerHTML = "&#128274; Encrypt Circuit";
+        progressContainer.classList.remove("active");
+        showToast("Encryption failed: " + e.message, "error");
+    }
+}
+
+function handleDecrypt() {
+    if (!state.encryptedResult || !state.encryptionKey) {
+        showToast("No encrypted data available", "error");
+        return;
+    }
+
+    setButtonLoading("btn-decrypt", true, "Decrypting");
+
+    try {
+        state.decryptedResult = decryptMeasurements(state.encryptedResult, state.encryptionKey);
+
+        // Populate Step 3 UI
+        document.getElementById("dec-enc-results").textContent =
+            JSON.stringify(state.encryptedResult, null, 2);
+        document.getElementById("dec-key").textContent = state.encryptionKey;
+        document.getElementById("dec-results").textContent =
+            JSON.stringify(state.decryptedResult, null, 2);
+
+        // Charts
+        renderChart(state.encryptedResult, "dec-chart-enc", true);
+        renderChart(state.decryptedResult, "dec-chart-dec", false);
+
+        updateSteps(3);
+        setButtonLoading("btn-decrypt", false, "");
+        document.getElementById("btn-decrypt").innerHTML = "&#128275; Decrypt Circuit";
+        showToast("Circuit decrypted successfully!", "success");
+    } catch(e) {
+        setButtonLoading("btn-decrypt", false, "");
+        document.getElementById("btn-decrypt").innerHTML = "&#128275; Decrypt Circuit";
+        showToast("Decryption failed: " + e.message, "error");
+    }
+}
+
+function handleDirectDecrypt() {
+    var measurementsStr = document.getElementById("direct-measurements").value.trim();
+    var keyStr = document.getElementById("direct-key").value.trim();
+
+    if (!measurementsStr || !keyStr) {
+        showToast("Please enter both measurements and key", "error");
+        return;
+    }
+
+    setButtonLoading("btn-direct-decrypt", true, "Decrypting");
+
+    try {
+        var parsed = JSON.parse(measurementsStr);
+        var decrypted = decryptMeasurements(parsed, keyStr);
+
+        // Show results
+        document.getElementById("direct-decrypted-output").textContent =
+            JSON.stringify(decrypted, null, 2);
+
+        renderChart(parsed, "direct-chart-encrypted", true);
+        renderChart(decrypted, "direct-chart-decrypted", false);
+
+        document.getElementById("direct-results").className = "section-visible";
+        showToast("Measurements decrypted successfully!", "success");
+    } catch(e) {
+        showToast("Decryption failed: " + e.message, "error");
+    }
+
+    setButtonLoading("btn-direct-decrypt", false, "");
+    document.getElementById("btn-direct-decrypt").innerHTML = "&#128275; Decrypt Measurements";
+}
+
+function resetAll() {
+    state.currentStep = 1;
+    state.originalResult = null;
+    state.encryptedResult = null;
+    state.encryptionKey = null;
+    state.originalCircuit = null;
+    state.encryptedCircuit = null;
+    state.originalSVG = null;
+    state.encryptedSVG = null;
+    state.decryptedResult = null;
+
+    document.getElementById("qasm-input").value = DEFAULT_QASM;
+    state.circuitInput = DEFAULT_QASM;
+
+    document.getElementById("orig-circuit-svg").style.display = "none";
+    document.getElementById("enc-circuit-svg").style.display = "none";
+
+    updateSteps(1);
+    showToast("Ready for new circuit", "info");
+}
+</script>
+</body>
+</html>
