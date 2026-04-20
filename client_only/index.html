@@ -153,6 +153,39 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
     font-size: 0.875rem;
 }
 .btn-ghost:hover { background: hsl(185 100% 55% / 0.1); }
+.copy-btn {
+    padding: 0.3rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: hsl(185 100% 52%);
+}
+.copy-btn-icon {
+    width: calc(1.65rem + 2px);
+    height: calc(1.65rem + 2px);
+    display: block;
+    transform: scaleY(-1);
+}
+.unlock-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    color: var(--quantum-glow);
+}
+.unlock-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.unlock-icon-lg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+.unlock-icon-btn {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+.unlock-icon-on-accent {
+    color: hsl(220 25% 8%);
+}
 .btn-lg { padding: 1.25rem; font-size: 1.125rem; }
 .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.875rem; }
 
@@ -620,10 +653,24 @@ textarea:focus, input[type="text"]:focus {
 @keyframes fade-in { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: translateY(0); } }
 
 /* Bounce arrow */
+.section-arrow-gap {
+    height: 5rem;
+}
 .bounce-arrow {
-    animation: bounce 1.5s infinite;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    line-height: 0;
+    vertical-align: middle;
+    animation: bounce 1s infinite;
     color: var(--quantum-glow);
-    font-size: 2rem;
+}
+.bounce-arrow svg {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(0.5rem); } }
 
@@ -660,7 +707,7 @@ textarea:focus, input[type="text"]:focus {
     <!-- Direct Decryption Section -->
     <section class="card card-accent" style="margin-bottom:2rem;">
         <div class="flex-center gap-3" style="justify-content:flex-start; margin-bottom:0.5rem;">
-            <span style="font-size:1.5rem;">&#128275;</span>
+            <span class="unlock-icon unlock-icon-lg" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 16.5854C13.5 17.4138 12.8284 18.0854 12 18.0854C11.1716 18.0854 10.5 17.4138 10.5 16.5854C10.5 15.7569 11.1716 15.0854 12 15.0854C12.8284 15.0854 13.5 15.7569 13.5 16.5854Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M6.33367 10C6.20971 9.64407 6.09518 9.27081 5.99836 8.88671C5.69532 7.68444 5.54485 6.29432 5.89748 4.97439C6.26228 3.60888 7.14664 2.39739 8.74323 1.59523C10.3398 0.793061 11.8397 0.806642 13.153 1.32902C14.4225 1.83396 15.448 2.78443 16.2317 3.7452C16.4302 3.98851 16.6166 4.23669 16.7907 4.48449C17.0806 4.89706 16.9784 5.45918 16.5823 5.7713C16.112 6.14195 15.4266 6.01135 15.0768 5.52533C14.9514 5.35112 14.8197 5.17831 14.6819 5.0094C14.0088 4.18414 13.2423 3.51693 12.4138 3.18741C11.6292 2.87533 10.7252 2.83767 9.64112 3.38234C8.55703 3.92702 8.04765 4.6748 7.82971 5.49059C7.5996 6.35195 7.6774 7.36518 7.93771 8.39788C8.07953 8.96054 8.26936 9.50489 8.47135 10H18C19.6569 10 21 11.3431 21 13V20C21 21.6569 19.6569 23 18 23H6C4.34315 23 3 21.6569 3 20V13C3 11.3431 4.34315 10 6 10H6.33367ZM19 13C19 12.4477 18.5523 12 18 12H6C5.44772 12 5 12.4477 5 13V20C5 20.5523 5.44772 21 6 21H18C18.5523 21 19 20.5523 19 20V13Z" fill="currentColor"/></svg></span>
             <h2>Direct Decryption</h2>
         </div>
         <p class="muted" style="font-size:0.875rem; margin-bottom:1rem;">
@@ -677,7 +724,8 @@ textarea:focus, input[type="text"]:focus {
             </div>
         </div>
         <button id="btn-direct-decrypt" class="btn-accent btn-lg w-full" onclick="handleDirectDecrypt()">
-            &#128275; Decrypt Measurements
+            <span class="unlock-icon unlock-icon-btn unlock-icon-on-accent" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 16.5854C13.5 17.4138 12.8284 18.0854 12 18.0854C11.1716 18.0854 10.5 17.4138 10.5 16.5854C10.5 15.7569 11.1716 15.0854 12 15.0854C12.8284 15.0854 13.5 15.7569 13.5 16.5854Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M6.33367 10C6.20971 9.64407 6.09518 9.27081 5.99836 8.88671C5.69532 7.68444 5.54485 6.29432 5.89748 4.97439C6.26228 3.60888 7.14664 2.39739 8.74323 1.59523C10.3398 0.793061 11.8397 0.806642 13.153 1.32902C14.4225 1.83396 15.448 2.78443 16.2317 3.7452C16.4302 3.98851 16.6166 4.23669 16.7907 4.48449C17.0806 4.89706 16.9784 5.45918 16.5823 5.7713C16.112 6.14195 15.4266 6.01135 15.0768 5.52533C14.9514 5.35112 14.8197 5.17831 14.6819 5.0094C14.0088 4.18414 13.2423 3.51693 12.4138 3.18741C11.6292 2.87533 10.7252 2.83767 9.64112 3.38234C8.55703 3.92702 8.04765 4.6748 7.82971 5.49059C7.5996 6.35195 7.6774 7.36518 7.93771 8.39788C8.07953 8.96054 8.26936 9.50489 8.47135 10H18C19.6569 10 21 11.3431 21 13V20C21 21.6569 19.6569 23 18 23H6C4.34315 23 3 21.6569 3 20V13C3 11.3431 4.34315 10 6 10H6.33367ZM19 13C19 12.4477 18.5523 12 18 12H6C5.44772 12 5 12.4477 5 13V20C5 20.5523 5.44772 21 6 21H18C18.5523 21 19 20.5523 19 20V13Z" fill="currentColor"/></svg></span>
+            Decrypt Measurements
         </button>
 
         <!-- Direct decryption results -->
@@ -716,7 +764,7 @@ textarea:focus, input[type="text"]:focus {
     <!-- Step 1: Input Circuit -->
     <section id="section-step1" class="card card-quantum">
         <div class="flex-center gap-3" style="justify-content:flex-start; margin-bottom:1rem;">
-            <span style="font-size:1.5rem;">&#9889;</span>
+            <span class="unlock-icon unlock-icon-lg" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.261 1.03462C12.6971 1.15253 13 1.54819 13 1.99997V8.99997H19C19.3581 8.99997 19.6888 9.19141 19.8671 9.50191C20.0455 9.8124 20.0442 10.1945 19.8638 10.5038L12.8638 22.5038C12.6361 22.8941 12.1751 23.0832 11.739 22.9653C11.3029 22.8474 11 22.4517 11 22V15H5C4.64193 15 4.3112 14.8085 4.13286 14.498C3.95452 14.1875 3.9558 13.8054 4.13622 13.4961L11.1362 1.4961C11.3639 1.10586 11.8249 0.916719 12.261 1.03462ZM6.74104 13H12C12.5523 13 13 13.4477 13 14V18.301L17.259 11H12C11.4477 11 11 10.5523 11 9.99997V5.69889L6.74104 13Z" fill="currentColor"/></svg></span>
             <h2>Step 1: Input Circuit</h2>
         </div>
 
@@ -732,7 +780,7 @@ textarea:focus, input[type="text"]:focus {
         <div id="input-file" style="display:none; margin-bottom:1rem;">
             <input type="file" id="file-upload" accept=".qasm" style="display:none;" onchange="handleFileUpload(event)">
             <button class="btn-outline btn-lg w-full" onclick="document.getElementById('file-upload').click()">
-                &#128228; Upload QASM File
+                <span class="unlock-icon unlock-icon-btn" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17H17.01M15.6 14H18C18.9319 14 19.3978 14 19.7654 14.1522C20.2554 14.3552 20.6448 14.7446 20.8478 15.2346C21 15.6022 21 16.0681 21 17C21 17.9319 21 18.3978 20.8478 18.7654C20.6448 19.2554 20.2554 19.6448 19.7654 19.8478C19.3978 20 18.9319 20 18 20H6C5.06812 20 4.60218 20 4.23463 19.8478C3.74458 19.6448 3.35523 19.2554 3.15224 18.7654C3 18.3978 3 17.9319 3 17C3 16.0681 3 15.6022 3.15224 15.2346C3.35523 14.7446 3.74458 14.3552 4.23463 14.1522C4.60218 14 5.06812 14 6 14H8.4M12 15V4M12 4L15 7M12 4L9 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Upload QASM File
             </button>
             <div id="file-preview" style="display:none; margin-top:0.75rem;">
                 <p class="muted" style="font-size:0.875rem; margin-bottom:0.5rem;">Loaded circuit:</p>
@@ -747,18 +795,19 @@ textarea:focus, input[type="text"]:focus {
         </div>
 
         <button id="btn-encrypt" class="btn-primary btn-lg w-full" onclick="handleEncrypt()" style="margin-top:1rem;">
-            &#128274; Encrypt Circuit
+            <span class="unlock-icon unlock-icon-btn unlock-icon-on-accent" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 14.5V16.5M7 10.0288C7.47142 10 8.05259 10 8.8 10H15.2C15.9474 10 16.5286 10 17 10.0288M7 10.0288C6.41168 10.0647 5.99429 10.1455 5.63803 10.327C5.07354 10.6146 4.6146 11.0735 4.32698 11.638C4 12.2798 4 13.1198 4 14.8V16.2C4 17.8802 4 18.7202 4.32698 19.362C4.6146 19.9265 5.07354 20.3854 5.63803 20.673C6.27976 21 7.11984 21 8.8 21H15.2C16.8802 21 17.7202 21 18.362 20.673C18.9265 20.3854 19.3854 19.9265 19.673 19.362C20 18.7202 20 17.8802 20 16.2V14.8C20 13.1198 20 12.2798 19.673 11.638C19.3854 11.0735 18.9265 10.6146 18.362 10.327C18.0057 10.1455 17.5883 10.0647 17 10.0288M7 10.0288V8C7 5.23858 9.23858 3 12 3C14.7614 3 17 5.23858 17 8V10.0288" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            Encrypt Circuit
         </button>
     </section>
 
     <!-- Step 2: Encryption Results -->
-    <section id="section-step2" class="section-hidden" style="margin-top:2rem;">
-        <div class="flex-center" style="margin-bottom:1rem;">
-            <span class="bounce-arrow">&#11015;</span>
+    <section id="section-step2" class="section-hidden" style="margin-top:0;">
+        <div class="flex-center section-arrow-gap">
+            <span class="bounce-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 3C12.5523 3 13 3.44772 13 4V17.5858L18.2929 12.2929C18.6834 11.9024 19.3166 11.9024 19.7071 12.2929C20.0976 12.6834 20.0976 13.3166 19.7071 13.7071L12.7071 20.7071C12.3166 21.0976 11.6834 21.0976 11.2929 20.7071L4.29289 13.7071C3.90237 13.3166 3.90237 12.6834 4.29289 12.2929C4.68342 11.9024 5.31658 11.9024 5.70711 12.2929L11 17.5858V4C11 3.44772 11.4477 3 12 3Z" fill="currentColor"/></svg></span>
         </div>
         <div class="card card-quantum">
             <div class="flex-center gap-3" style="justify-content:flex-start; margin-bottom:1rem;">
-                <span style="font-size:1.5rem;">&#128274;</span>
+                <span class="unlock-icon unlock-icon-lg" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 14.5V16.5M7 10.0288C7.47142 10 8.05259 10 8.8 10H15.2C15.9474 10 16.5286 10 17 10.0288M7 10.0288C6.41168 10.0647 5.99429 10.1455 5.63803 10.327C5.07354 10.6146 4.6146 11.0735 4.32698 11.638C4 12.2798 4 13.1198 4 14.8V16.2C4 17.8802 4 18.7202 4.32698 19.362C4.6146 19.9265 5.07354 20.3854 5.63803 20.673C6.27976 21 7.11984 21 8.8 21H15.2C16.8802 21 17.7202 21 18.362 20.673C18.9265 20.3854 19.3854 19.9265 19.673 19.362C20 18.7202 20 17.8802 20 16.2V14.8C20 13.1198 20 12.2798 19.673 11.638C19.3854 11.0735 18.9265 10.6146 18.362 10.327C18.0057 10.1455 17.5883 10.0647 17 10.0288M7 10.0288V8C7 5.23858 9.23858 3 12 3C14.7614 3 17 5.23858 17 8V10.0288" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                 <h2>Step 2: Encryption Results</h2>
             </div>
 
@@ -766,36 +815,36 @@ textarea:focus, input[type="text"]:focus {
                 <div>
                     <div class="flex-center" style="justify-content:space-between; margin-bottom:0.25rem;">
                         <label style="font-size:0.875rem; font-weight:500; color:var(--quantum-glow);">Original Measurements</label>
-                        <button class="btn-ghost btn-sm" onclick="copyToClipboard('orig-results','Original measurements')">&#128203;</button>
+                        <button class="btn-ghost btn-sm copy-btn" title="Copy Original Measurements" aria-label="Copy Original Measurements" onclick="copyToClipboard('orig-results','Original measurements')"><svg class="copy-btn-icon" viewBox="0 0 640 640" aria-hidden="true"><path fill="currentColor" d="M288 64C252.7 64 224 92.7 224 128L224 384C224 419.3 252.7 448 288 448L480 448C515.3 448 544 419.3 544 384L544 183.4C544 166 536.9 149.3 524.3 137.2L466.6 81.8C454.7 70.4 438.8 64 422.3 64L288 64zM160 192C124.7 192 96 220.7 96 256L96 512C96 547.3 124.7 576 160 576L352 576C387.3 576 416 547.3 416 512L416 496L352 496L352 512L160 512L160 256L176 256L176 192L160 192z"/></svg></button>
                     </div>
                     <div class="data-box"><pre id="orig-results"></pre></div>
                 </div>
                 <div>
                     <div class="flex-center" style="justify-content:space-between; margin-bottom:0.25rem;">
                         <label style="font-size:0.875rem; font-weight:500; color:var(--quantum-glow);">Encryption Key</label>
-                        <button class="btn-ghost btn-sm" onclick="copyToClipboard('enc-key','Encryption key')">&#128203;</button>
+                        <button class="btn-ghost btn-sm copy-btn" title="Copy Encryption Key" aria-label="Copy Encryption Key" onclick="copyToClipboard('enc-key','Encryption key')"><svg class="copy-btn-icon" viewBox="0 0 640 640" aria-hidden="true"><path fill="currentColor" d="M288 64C252.7 64 224 92.7 224 128L224 384C224 419.3 252.7 448 288 448L480 448C515.3 448 544 419.3 544 384L544 183.4C544 166 536.9 149.3 524.3 137.2L466.6 81.8C454.7 70.4 438.8 64 422.3 64L288 64zM160 192C124.7 192 96 220.7 96 256L96 512C96 547.3 124.7 576 160 576L352 576C387.3 576 416 547.3 416 512L416 496L352 496L352 512L160 512L160 256L176 256L176 192L160 192z"/></svg></button>
                     </div>
                     <div class="data-box"><pre id="enc-key"></pre></div>
                 </div>
                 <div>
                     <div class="flex-center" style="justify-content:space-between; margin-bottom:0.25rem;">
                         <label style="font-size:0.875rem; font-weight:500; color:var(--quantum-glow);">Encrypted Measurements</label>
-                        <button class="btn-ghost btn-sm" onclick="copyToClipboard('enc-results','Encrypted measurements')">&#128203;</button>
+                        <button class="btn-ghost btn-sm copy-btn" title="Copy Encrypted Measurements" aria-label="Copy Encrypted Measurements" onclick="copyToClipboard('enc-results','Encrypted measurements')"><svg class="copy-btn-icon" viewBox="0 0 640 640" aria-hidden="true"><path fill="currentColor" d="M288 64C252.7 64 224 92.7 224 128L224 384C224 419.3 252.7 448 288 448L480 448C515.3 448 544 419.3 544 384L544 183.4C544 166 536.9 149.3 524.3 137.2L466.6 81.8C454.7 70.4 438.8 64 422.3 64L288 64zM160 192C124.7 192 96 220.7 96 256L96 512C96 547.3 124.7 576 160 576L352 576C387.3 576 416 547.3 416 512L416 496L352 496L352 512L160 512L160 256L176 256L176 192L160 192z"/></svg></button>
                     </div>
                     <div class="data-box"><pre id="enc-results"></pre></div>
                 </div>
             </div>
 
             <div class="grid-2" style="margin-bottom:1rem;">
-                <button class="btn-outline btn-lg" onclick="toggleCircuit('orig')">&#128444; View Original Circuit</button>
-                <button class="btn-outline btn-lg" onclick="toggleCircuit('enc')">&#128444; View Encrypted Circuit</button>
+                <button class="btn-outline btn-lg" onclick="toggleCircuit('orig')"><span class="unlock-icon unlock-icon-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3,22H21a1,1,0,0,0,1-1V3a1,1,0,0,0-1-1H3A1,1,0,0,0,2,3V21A1,1,0,0,0,3,22Zm2.414-2L10,15.414l1.293,1.293a1,1,0,0,0,1.414,0L17,12.414l3,3V20ZM20,4v8.586l-2.293-2.293a1,1,0,0,0-1.414,0L12,14.586l-1.293-1.293a1,1,0,0,0-1.414,0L4,18.586V4ZM6,8.5A2.5,2.5,0,1,1,8.5,11,2.5,2.5,0,0,1,6,8.5Z" fill="currentColor"/></svg></span> View Original Circuit</button>
+                <button class="btn-outline btn-lg" onclick="toggleCircuit('enc')"><span class="unlock-icon unlock-icon-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3,22H21a1,1,0,0,0,1-1V3a1,1,0,0,0-1-1H3A1,1,0,0,0,2,3V21A1,1,0,0,0,3,22Zm2.414-2L10,15.414l1.293,1.293a1,1,0,0,0,1.414,0L17,12.414l3,3V20ZM20,4v8.586l-2.293-2.293a1,1,0,0,0-1.414,0L12,14.586l-1.293-1.293a1,1,0,0,0-1.414,0L4,18.586V4ZM6,8.5A2.5,2.5,0,1,1,8.5,11,2.5,2.5,0,0,1,6,8.5Z" fill="currentColor"/></svg></span> View Encrypted Circuit</button>
             </div>
 
             <div id="orig-circuit-svg" class="circuit-svg-container"></div>
             <div id="enc-circuit-svg" class="circuit-svg-container"></div>
 
             <div style="margin:1.5rem 0;">
-                <h3 class="quantum-text" style="margin-bottom:0.5rem;">Original Measurement Outputs</h3>
+                <h3 class="quantum-text" style="margin-bottom:0.5rem;">Simulated Measurement Outputs</h3>
                 <div id="orig-chart"></div>
             </div>
             <div style="margin-bottom:1.5rem;">
@@ -804,24 +853,25 @@ textarea:focus, input[type="text"]:focus {
             </div>
 
             <div class="grid-2" style="margin-bottom:1rem;">
-                <button class="btn-outline btn-lg" onclick="downloadEncryptedQASM()">&#128229; Download Encrypted QASM</button>
-                <button class="btn-outline btn-lg" onclick="downloadOriginalQASM()">&#128229; Download Original QASM</button>
+                <button class="btn-outline btn-lg" style="font-size:calc(1.125rem - 1px);" onclick="downloadEncryptedQASM()"><span class="unlock-icon unlock-icon-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 17H17.01M17.4 14H18C18.9319 14 19.3978 14 19.7654 14.1522C20.2554 14.3552 20.6448 14.7446 20.8478 15.2346C21 15.6022 21 16.0681 21 17C21 17.9319 21 18.3978 20.8478 18.7654C20.6448 19.2554 20.2554 19.6448 19.7654 19.8478C19.3978 20 18.9319 20 18 20H6C5.06812 20 4.60218 20 4.23463 19.8478C3.74458 19.6448 3.35523 19.2554 3.15224 18.7654C3 18.3978 3 17.9319 3 17C3 16.0681 3 15.6022 3.15224 15.2346C3.35523 14.7446 3.74458 14.3552 4.23463 14.1522C4.60218 14 5.06812 14 6 14H6.6M12 15V4M12 15L9 12M12 15L15 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Download Encrypted Circuit</button>
+                <button class="btn-outline btn-lg" style="font-size:calc(1.125rem - 1px);" onclick="downloadOriginalQASM()"><span class="unlock-icon unlock-icon-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 17H17.01M17.4 14H18C18.9319 14 19.3978 14 19.7654 14.1522C20.2554 14.3552 20.6448 14.7446 20.8478 15.2346C21 15.6022 21 16.0681 21 17C21 17.9319 21 18.3978 20.8478 18.7654C20.6448 19.2554 20.2554 19.6448 19.7654 19.8478C19.3978 20 18.9319 20 18 20H6C5.06812 20 4.60218 20 4.23463 19.8478C3.74458 19.6448 3.35523 19.2554 3.15224 18.7654C3 18.3978 3 17.9319 3 17C3 16.0681 3 15.6022 3.15224 15.2346C3.35523 14.7446 3.74458 14.3552 4.23463 14.1522C4.60218 14 5.06812 14 6 14H6.6M12 15V4M12 15L9 12M12 15L15 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Download Original Circuit</button>
             </div>
 
             <button id="btn-decrypt" class="btn-accent btn-lg w-full" onclick="handleDecrypt()">
-                &#128275; Decrypt Circuit
+                <span class="unlock-icon unlock-icon-btn unlock-icon-on-accent" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 16.5854C13.5 17.4138 12.8284 18.0854 12 18.0854C11.1716 18.0854 10.5 17.4138 10.5 16.5854C10.5 15.7569 11.1716 15.0854 12 15.0854C12.8284 15.0854 13.5 15.7569 13.5 16.5854Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M6.33367 10C6.20971 9.64407 6.09518 9.27081 5.99836 8.88671C5.69532 7.68444 5.54485 6.29432 5.89748 4.97439C6.26228 3.60888 7.14664 2.39739 8.74323 1.59523C10.3398 0.793061 11.8397 0.806642 13.153 1.32902C14.4225 1.83396 15.448 2.78443 16.2317 3.7452C16.4302 3.98851 16.6166 4.23669 16.7907 4.48449C17.0806 4.89706 16.9784 5.45918 16.5823 5.7713C16.112 6.14195 15.4266 6.01135 15.0768 5.52533C14.9514 5.35112 14.8197 5.17831 14.6819 5.0094C14.0088 4.18414 13.2423 3.51693 12.4138 3.18741C11.6292 2.87533 10.7252 2.83767 9.64112 3.38234C8.55703 3.92702 8.04765 4.6748 7.82971 5.49059C7.5996 6.35195 7.6774 7.36518 7.93771 8.39788C8.07953 8.96054 8.26936 9.50489 8.47135 10H18C19.6569 10 21 11.3431 21 13V20C21 21.6569 19.6569 23 18 23H6C4.34315 23 3 21.6569 3 20V13C3 11.3431 4.34315 10 6 10H6.33367ZM19 13C19 12.4477 18.5523 12 18 12H6C5.44772 12 5 12.4477 5 13V20C5 20.5523 5.44772 21 6 21H18C18.5523 21 19 20.5523 19 20V13Z" fill="currentColor"/></svg></span>
+                Decrypt Measurements
             </button>
         </div>
     </section>
 
     <!-- Step 3: Decryption Results -->
-    <section id="section-step3" class="section-hidden" style="margin-top:2rem;">
-        <div class="flex-center" style="margin-bottom:1rem;">
-            <span class="bounce-arrow" style="color:var(--accent);">&#11015;</span>
+    <section id="section-step3" class="section-hidden" style="margin-top:0;">
+        <div class="flex-center section-arrow-gap">
+            <span class="bounce-arrow" style="color:var(--accent);" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 3C12.5523 3 13 3.44772 13 4V17.5858L18.2929 12.2929C18.6834 11.9024 19.3166 11.9024 19.7071 12.2929C20.0976 12.6834 20.0976 13.3166 19.7071 13.7071L12.7071 20.7071C12.3166 21.0976 11.6834 21.0976 11.2929 20.7071L4.29289 13.7071C3.90237 13.3166 3.90237 12.6834 4.29289 12.2929C4.68342 11.9024 5.31658 11.9024 5.70711 12.2929L11 17.5858V4C11 3.44772 11.4477 3 12 3Z" fill="currentColor"/></svg></span>
         </div>
         <div class="card card-accent">
             <div class="flex-center gap-3" style="justify-content:flex-start; margin-bottom:1rem;">
-                <span style="font-size:1.5rem;">&#128275;</span>
+                <span class="unlock-icon unlock-icon-lg" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 16.5854C13.5 17.4138 12.8284 18.0854 12 18.0854C11.1716 18.0854 10.5 17.4138 10.5 16.5854C10.5 15.7569 11.1716 15.0854 12 15.0854C12.8284 15.0854 13.5 15.7569 13.5 16.5854Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M6.33367 10C6.20971 9.64407 6.09518 9.27081 5.99836 8.88671C5.69532 7.68444 5.54485 6.29432 5.89748 4.97439C6.26228 3.60888 7.14664 2.39739 8.74323 1.59523C10.3398 0.793061 11.8397 0.806642 13.153 1.32902C14.4225 1.83396 15.448 2.78443 16.2317 3.7452C16.4302 3.98851 16.6166 4.23669 16.7907 4.48449C17.0806 4.89706 16.9784 5.45918 16.5823 5.7713C16.112 6.14195 15.4266 6.01135 15.0768 5.52533C14.9514 5.35112 14.8197 5.17831 14.6819 5.0094C14.0088 4.18414 13.2423 3.51693 12.4138 3.18741C11.6292 2.87533 10.7252 2.83767 9.64112 3.38234C8.55703 3.92702 8.04765 4.6748 7.82971 5.49059C7.5996 6.35195 7.6774 7.36518 7.93771 8.39788C8.07953 8.96054 8.26936 9.50489 8.47135 10H18C19.6569 10 21 11.3431 21 13V20C21 21.6569 19.6569 23 18 23H6C4.34315 23 3 21.6569 3 20V13C3 11.3431 4.34315 10 6 10H6.33367ZM19 13C19 12.4477 18.5523 12 18 12H6C5.44772 12 5 12.4477 5 13V20C5 20.5523 5.44772 21 6 21H18C18.5523 21 19 20.5523 19 20V13Z" fill="currentColor"/></svg></span>
                 <h2>Step 3: Decryption Complete</h2>
             </div>
 
@@ -829,21 +879,21 @@ textarea:focus, input[type="text"]:focus {
                 <div>
                     <div class="flex-center" style="justify-content:space-between; margin-bottom:0.25rem;">
                         <label style="font-size:0.875rem; font-weight:500; color:var(--accent);">Encrypted Measurements</label>
-                        <button class="btn-ghost btn-sm" onclick="copyToClipboard('dec-enc-results','Encrypted measurements')">&#128203;</button>
+                        <button class="btn-ghost btn-sm copy-btn" title="Copy Encrypted Measurements" aria-label="Copy Encrypted Measurements" onclick="copyToClipboard('dec-enc-results','Encrypted measurements')"><svg class="copy-btn-icon" viewBox="0 0 640 640" aria-hidden="true"><path fill="currentColor" d="M288 64C252.7 64 224 92.7 224 128L224 384C224 419.3 252.7 448 288 448L480 448C515.3 448 544 419.3 544 384L544 183.4C544 166 536.9 149.3 524.3 137.2L466.6 81.8C454.7 70.4 438.8 64 422.3 64L288 64zM160 192C124.7 192 96 220.7 96 256L96 512C96 547.3 124.7 576 160 576L352 576C387.3 576 416 547.3 416 512L416 496L352 496L352 512L160 512L160 256L176 256L176 192L160 192z"/></svg></button>
                     </div>
                     <div class="data-box data-box-accent"><pre id="dec-enc-results"></pre></div>
                 </div>
                 <div>
                     <div class="flex-center" style="justify-content:space-between; margin-bottom:0.25rem;">
                         <label style="font-size:0.875rem; font-weight:500; color:var(--accent);">Key</label>
-                        <button class="btn-ghost btn-sm" onclick="copyToClipboard('dec-key','Key')">&#128203;</button>
+                        <button class="btn-ghost btn-sm copy-btn" title="Copy Key" aria-label="Copy Key" onclick="copyToClipboard('dec-key','Key')"><svg class="copy-btn-icon" viewBox="0 0 640 640" aria-hidden="true"><path fill="currentColor" d="M288 64C252.7 64 224 92.7 224 128L224 384C224 419.3 252.7 448 288 448L480 448C515.3 448 544 419.3 544 384L544 183.4C544 166 536.9 149.3 524.3 137.2L466.6 81.8C454.7 70.4 438.8 64 422.3 64L288 64zM160 192C124.7 192 96 220.7 96 256L96 512C96 547.3 124.7 576 160 576L352 576C387.3 576 416 547.3 416 512L416 496L352 496L352 512L160 512L160 256L176 256L176 192L160 192z"/></svg></button>
                     </div>
                     <div class="data-box data-box-accent"><pre id="dec-key"></pre></div>
                 </div>
                 <div>
                     <div class="flex-center" style="justify-content:space-between; margin-bottom:0.25rem;">
                         <label style="font-size:0.875rem; font-weight:500; color:var(--accent);">Decrypted Measurements</label>
-                        <button class="btn-ghost btn-sm" onclick="copyToClipboard('dec-results','Decrypted output')">&#128203;</button>
+                        <button class="btn-ghost btn-sm copy-btn" title="Copy Decrypted Output" aria-label="Copy Decrypted Output" onclick="copyToClipboard('dec-results','Decrypted output')"><svg class="copy-btn-icon" viewBox="0 0 640 640" aria-hidden="true"><path fill="currentColor" d="M288 64C252.7 64 224 92.7 224 128L224 384C224 419.3 252.7 448 288 448L480 448C515.3 448 544 419.3 544 384L544 183.4C544 166 536.9 149.3 524.3 137.2L466.6 81.8C454.7 70.4 438.8 64 422.3 64L288 64zM160 192C124.7 192 96 220.7 96 256L96 512C96 547.3 124.7 576 160 576L352 576C387.3 576 416 547.3 416 512L416 496L352 496L352 512L160 512L160 256L176 256L176 192L160 192z"/></svg></button>
                     </div>
                     <div class="data-box data-box-accent"><pre id="dec-results"></pre></div>
                 </div>
@@ -912,6 +962,36 @@ var state = {
     // Decryption results
     decryptedResult: null
 };
+
+var UNLOCK_ICON_SVG =
+    '<span class="unlock-icon unlock-icon-btn" aria-hidden="true">' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M13.5 16.5854C13.5 17.4138 12.8284 18.0854 12 18.0854C11.1716 18.0854 10.5 17.4138 10.5 16.5854C10.5 15.7569 11.1716 15.0854 12 15.0854C12.8284 15.0854 13.5 15.7569 13.5 16.5854Z" fill="currentColor"/>' +
+    '<path fill-rule="evenodd" clip-rule="evenodd" d="M6.33367 10C6.20971 9.64407 6.09518 9.27081 5.99836 8.88671C5.69532 7.68444 5.54485 6.29432 5.89748 4.97439C6.26228 3.60888 7.14664 2.39739 8.74323 1.59523C10.3398 0.793061 11.8397 0.806642 13.153 1.32902C14.4225 1.83396 15.448 2.78443 16.2317 3.7452C16.4302 3.98851 16.6166 4.23669 16.7907 4.48449C17.0806 4.89706 16.9784 5.45918 16.5823 5.7713C16.112 6.14195 15.4266 6.01135 15.0768 5.52533C14.9514 5.35112 14.8197 5.17831 14.6819 5.0094C14.0088 4.18414 13.2423 3.51693 12.4138 3.18741C11.6292 2.87533 10.7252 2.83767 9.64112 3.38234C8.55703 3.92702 8.04765 4.6748 7.82971 5.49059C7.5996 6.35195 7.6774 7.36518 7.93771 8.39788C8.07953 8.96054 8.26936 9.50489 8.47135 10H18C19.6569 10 21 11.3431 21 13V20C21 21.6569 19.6569 23 18 23H6C4.34315 23 3 21.6569 3 20V13C3 11.3431 4.34315 10 6 10H6.33367ZM19 13C19 12.4477 18.5523 12 18 12H6C5.44772 12 5 12.4477 5 13V20C5 20.5523 5.44772 21 6 21H18C18.5523 21 19 20.5523 19 20V13Z" fill="currentColor"/>' +
+    '</svg>' +
+    '</span>';
+
+var UNLOCK_ICON_ON_ACCENT_SVG =
+    '<span class="unlock-icon unlock-icon-btn unlock-icon-on-accent" aria-hidden="true">' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M13.5 16.5854C13.5 17.4138 12.8284 18.0854 12 18.0854C11.1716 18.0854 10.5 17.4138 10.5 16.5854C10.5 15.7569 11.1716 15.0854 12 15.0854C12.8284 15.0854 13.5 15.7569 13.5 16.5854Z" fill="currentColor"/>' +
+    '<path fill-rule="evenodd" clip-rule="evenodd" d="M6.33367 10C6.20971 9.64407 6.09518 9.27081 5.99836 8.88671C5.69532 7.68444 5.54485 6.29432 5.89748 4.97439C6.26228 3.60888 7.14664 2.39739 8.74323 1.59523C10.3398 0.793061 11.8397 0.806642 13.153 1.32902C14.4225 1.83396 15.448 2.78443 16.2317 3.7452C16.4302 3.98851 16.6166 4.23669 16.7907 4.48449C17.0806 4.89706 16.9784 5.45918 16.5823 5.7713C16.112 6.14195 15.4266 6.01135 15.0768 5.52533C14.9514 5.35112 14.8197 5.17831 14.6819 5.0094C14.0088 4.18414 13.2423 3.51693 12.4138 3.18741C11.6292 2.87533 10.7252 2.83767 9.64112 3.38234C8.55703 3.92702 8.04765 4.6748 7.82971 5.49059C7.5996 6.35195 7.6774 7.36518 7.93771 8.39788C8.07953 8.96054 8.26936 9.50489 8.47135 10H18C19.6569 10 21 11.3431 21 13V20C21 21.6569 19.6569 23 18 23H6C4.34315 23 3 21.6569 3 20V13C3 11.3431 4.34315 10 6 10H6.33367ZM19 13C19 12.4477 18.5523 12 18 12H6C5.44772 12 5 12.4477 5 13V20C5 20.5523 5.44772 21 6 21H18C18.5523 21 19 20.5523 19 20V13Z" fill="currentColor"/>' +
+    '</svg>' +
+    '</span>';
+
+var LOCK_ICON_SVG =
+    '<span class="unlock-icon unlock-icon-btn" aria-hidden="true">' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M12 14.5V16.5M7 10.0288C7.47142 10 8.05259 10 8.8 10H15.2C15.9474 10 16.5286 10 17 10.0288M7 10.0288C6.41168 10.0647 5.99429 10.1455 5.63803 10.327C5.07354 10.6146 4.6146 11.0735 4.32698 11.638C4 12.2798 4 13.1198 4 14.8V16.2C4 17.8802 4 18.7202 4.32698 19.362C4.6146 19.9265 5.07354 20.3854 5.63803 20.673C6.27976 21 7.11984 21 8.8 21H15.2C16.8802 21 17.7202 21 18.362 20.673C18.9265 20.3854 19.3854 19.9265 19.673 19.362C20 18.7202 20 17.8802 20 16.2V14.8C20 13.1198 20 12.2798 19.673 11.638C19.3854 11.0735 18.9265 10.6146 18.362 10.327C18.0057 10.1455 17.5883 10.0647 17 10.0288M7 10.0288V8C7 5.23858 9.23858 3 12 3C14.7614 3 17 5.23858 17 8V10.0288" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>' +
+    '</span>';
+
+var LOCK_ICON_ON_ACCENT_SVG =
+    '<span class="unlock-icon unlock-icon-btn unlock-icon-on-accent" aria-hidden="true">' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M12 14.5V16.5M7 10.0288C7.47142 10 8.05259 10 8.8 10H15.2C15.9474 10 16.5286 10 17 10.0288M7 10.0288C6.41168 10.0647 5.99429 10.1455 5.63803 10.327C5.07354 10.6146 4.6146 11.0735 4.32698 11.638C4 12.2798 4 13.1198 4 14.8V16.2C4 17.8802 4 18.7202 4.32698 19.362C4.6146 19.9265 5.07354 20.3854 5.63803 20.673C6.27976 21 7.11984 21 8.8 21H15.2C16.8802 21 17.7202 21 18.362 20.673C18.9265 20.3854 19.3854 19.9265 19.673 19.362C20 18.7202 20 17.8802 20 16.2V14.8C20 13.1198 20 12.2798 19.673 11.638C19.3854 11.0735 18.9265 10.6146 18.362 10.327C18.0057 10.1455 17.5883 10.0647 17 10.0288M7 10.0288V8C7 5.23858 9.23858 3 12 3C14.7614 3 17 5.23858 17 8V10.0288" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>' +
+    '</span>';
 
 // ============================================================
 // Initialize
@@ -1034,9 +1114,9 @@ function updateSteps(step) {
     }
 
     document.getElementById("section-step2").className = step >= 2 ? "section-visible" : "section-hidden";
-    document.getElementById("section-step2").style.marginTop = step >= 2 ? "2rem" : "";
+    document.getElementById("section-step2").style.marginTop = "0";
     document.getElementById("section-step3").className = step >= 3 ? "section-visible" : "section-hidden";
-    document.getElementById("section-step3").style.marginTop = step >= 3 ? "2rem" : "";
+    document.getElementById("section-step3").style.marginTop = "0";
 }
 
 // ============================================================
@@ -1750,7 +1830,7 @@ function handleEncrypt() {
 
                         updateSteps(2);
                         setButtonLoading("btn-encrypt", false, "Encrypt Circuit");
-                        document.getElementById("btn-encrypt").innerHTML = "&#128274; Encrypt Circuit";
+                        document.getElementById("btn-encrypt").innerHTML = LOCK_ICON_ON_ACCENT_SVG + " Encrypt Circuit";
                         progressContainer.classList.remove("active");
                         progressBar.style.width = "0%";
 
@@ -1761,7 +1841,7 @@ function handleEncrypt() {
         );
     } catch(e) {
         setButtonLoading("btn-encrypt", false, "Encrypt Circuit");
-        document.getElementById("btn-encrypt").innerHTML = "&#128274; Encrypt Circuit";
+        document.getElementById("btn-encrypt").innerHTML = LOCK_ICON_ON_ACCENT_SVG + " Encrypt Circuit";
         progressContainer.classList.remove("active");
         showToast("Encryption failed: " + e.message, "error");
     }
@@ -1791,11 +1871,11 @@ function handleDecrypt() {
 
         updateSteps(3);
         setButtonLoading("btn-decrypt", false, "");
-        document.getElementById("btn-decrypt").innerHTML = "&#128275; Decrypt Circuit";
+        document.getElementById("btn-decrypt").innerHTML = UNLOCK_ICON_ON_ACCENT_SVG + " Decrypt Circuit";
         showToast("Circuit decrypted successfully!", "success");
     } catch(e) {
         setButtonLoading("btn-decrypt", false, "");
-        document.getElementById("btn-decrypt").innerHTML = "&#128275; Decrypt Circuit";
+        document.getElementById("btn-decrypt").innerHTML = UNLOCK_ICON_ON_ACCENT_SVG + " Decrypt Circuit";
         showToast("Decryption failed: " + e.message, "error");
     }
 }
@@ -1829,7 +1909,7 @@ function handleDirectDecrypt() {
     }
 
     setButtonLoading("btn-direct-decrypt", false, "");
-    document.getElementById("btn-direct-decrypt").innerHTML = "&#128275; Decrypt Measurements";
+    document.getElementById("btn-direct-decrypt").innerHTML = UNLOCK_ICON_ON_ACCENT_SVG + " Decrypt Measurements";
 }
 
 function resetAll() {
