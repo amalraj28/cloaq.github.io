@@ -928,6 +928,7 @@ var GATE_INDEX = { 0: "x", 1: "cx", 2: "swap", 3: "ccx", 4: "cswap", 5: "s" };
 var QUBIT_COUNT = { x: 1, cx: 2, swap: 2, ccx: 3, cswap: 3, s: 1 };
 var DEFAULT_KEY_SIZE = 20;
 var DEFAULT_SHOTS = 1024;
+var ENCRYPTED_QASM_MARKER = "// CLOAQ_ENCRYPTED_EXPORT";
 
 var DEFAULT_QASM =
     'OPENQASM 2.0;\n' +
@@ -1254,45 +1255,46 @@ function encryptCircuit(originalCircuit, keySize) {
     // Build new circuit without measurements
     var cleanCircuit = new QuantumCircuit(numQubits);
 
-    // Re-apply all non-measurement gates from the original
-    // Track seen gate IDs to avoid adding multi-wire gates multiple times
+    // Re-apply all non-measurement gates from the original.
+    // Multi-wire gates must preserve connector order, not just top-to-bottom wire order.
     seenIds = {};
     for (var col = 0; col < numCols; col++) {
-        // Collect all wires that have a gate at this column
-        var colGates = [];
         for (var wire = 0; wire < numWires; wire++) {
-            if (gates[wire] && col < gates[wire].length) {
-                var gate = gates[wire][col];
-                if (gate && gate.name !== "measure" && !seenIds[gate.id]) {
-                    colGates.push({ gate: gate, wire: wire });
-                }
-            }
-        }
-        for (var gi = 0; gi < colGates.length; gi++) {
-            var gate = colGates[gi].gate;
-            var wire = colGates[gi].wire;
+            if (!gates[wire] || col >= gates[wire].length) continue;
 
-            // For multi-wire gates, collect all wires sharing the same id at this column
-            var gateWires = [wire];
-            if (gate.connector === 0) {
-                for (var w2 = wire + 1; w2 < numWires; w2++) {
-                    if (gates[w2] && col < gates[w2].length) {
-                        var g2 = gates[w2][col];
-                        if (g2 && g2.id === gate.id) {
-                            gateWires.push(w2);
-                        }
-                    }
+            var gate = gates[wire][col];
+            if (!gate || gate.name === "measure" || seenIds[gate.id]) continue;
+
+            var gateEntries = [];
+            for (var lookupWire = 0; lookupWire < numWires; lookupWire++) {
+                if (!gates[lookupWire] || col >= gates[lookupWire].length) continue;
+
+                var siblingGate = gates[lookupWire][col];
+                if (siblingGate && siblingGate.id === gate.id) {
+                    gateEntries.push({
+                        wire: lookupWire,
+                        connector: typeof siblingGate.connector === "number" ? siblingGate.connector : 0
+                    });
                 }
-            } else {
-                // This is a connector > 0, already handled by connector 0
-                seenIds[gate.id] = true;
-                continue;
             }
+
             seenIds[gate.id] = true;
+            if (!gateEntries.length) continue;
+
+            gateEntries.sort(function(a, b) {
+                if (a.connector !== b.connector) return a.connector - b.connector;
+                return a.wire - b.wire;
+            });
+
+            var gateWires = gateEntries.map(function(entry) {
+                return entry.wire;
+            });
 
             var options = {};
             if (gate.options) options = JSON.parse(JSON.stringify(gate.options));
-            if (gate.params) options.params = gate.params.slice();
+            if (gate.params) {
+                options.params = Array.isArray(gate.params) ? gate.params.slice() : gate.params;
+            }
 
             try {
                 cleanCircuit.addGate(gate.name, col, gateWires, options);
@@ -1498,28 +1500,35 @@ function extractCircuitOperations(circuit) {
             var gate = gates[currentWire] && gates[currentWire][col];
             if (!gate || seenIds[gate.id]) continue;
 
-            var gateWires = [];
+            var gateEntries = [];
             for (var lookupWire = 0; lookupWire < numWires; lookupWire++) {
                 var siblingGate = gates[lookupWire] && gates[lookupWire][col];
                 if (siblingGate && siblingGate.id === gate.id) {
-                    gateWires.push(lookupWire);
+                    gateEntries.push({
+                        wire: lookupWire,
+                        connector: typeof siblingGate.connector === "number" ? siblingGate.connector : 0
+                    });
                 }
             }
 
-            gateWires.sort(function(a, b) { return a - b; });
+            gateEntries.sort(function(a, b) {
+                if (a.connector !== b.connector) return a.connector - b.connector;
+                return a.wire - b.wire;
+            });
             seenIds[gate.id] = true;
 
             operations.push({
                 id: gate.id,
                 name: gate.name,
-                wires: gateWires,
+                wires: gateEntries.map(function(entry) { return entry.wire; }),
                 options: gate.options || {},
-                column: col
+                column: col,
+                topWire: Math.min.apply(null, gateEntries.map(function(entry) { return entry.wire; }))
             });
         }
 
         operations.sort(function(a, b) {
-            return a.wires[0] - b.wires[0];
+            return a.topWire - b.topWire;
         });
 
         columns.push(operations);
@@ -1564,6 +1573,18 @@ function renderSingleGate(op, x, y) {
     return html;
 }
 
+function getWireY(wire, topPadding, wireGap) {
+    return topPadding + wire * wireGap;
+}
+
+function getWireBounds(wires, topPadding, wireGap) {
+    var sorted = wires.slice().sort(function(a, b) { return a - b; });
+    return {
+        topY: getWireY(sorted[0], topPadding, wireGap),
+        bottomY: getWireY(sorted[sorted.length - 1], topPadding, wireGap)
+    };
+}
+
 function renderMeasureGate(op, x, y, classicalY) {
     var bitIndex = op.options && op.options.creg ? Number(op.options.creg.bit) : op.wires[0];
     var linkTop = y + 3.2 * 16;
@@ -1589,13 +1610,12 @@ function renderMeasureGate(op, x, y, classicalY) {
 
 function renderControlledGate(op, x, wireGap, topPadding, styleName) {
     var connectorColor = getConnectorColor(styleName || op.name);
-    var wires = op.wires.slice().sort(function(a, b) { return a - b; });
-    var topY = topPadding + wires[0] * wireGap;
-    var bottomY = topPadding + wires[wires.length - 1] * wireGap;
-    var html = '<div class="circuit-connector-line" style="left:' + x + 'px;top:' + topY + 'px;height:' + (bottomY - topY) + 'px;--connector-color:' + connectorColor + ';"></div>';
+    var wires = op.wires.slice();
+    var bounds = getWireBounds(wires, topPadding, wireGap);
+    var html = '<div class="circuit-connector-line" style="left:' + x + 'px;top:' + bounds.topY + 'px;height:' + (bounds.bottomY - bounds.topY) + 'px;--connector-color:' + connectorColor + ';"></div>';
 
     for (var i = 0; i < wires.length; i++) {
-        var y = topPadding + wires[i] * wireGap;
+        var y = getWireY(wires[i], topPadding, wireGap);
         html += '<div class="circuit-control-dot" style="left:' + x + 'px;top:' + y + 'px;--connector-color:' + connectorColor + ';"></div>';
     }
 
@@ -1604,21 +1624,22 @@ function renderControlledGate(op, x, wireGap, topPadding, styleName) {
 
 function renderCircuitOperation(op, x, wireGap, topPadding, classicalY) {
     var name = String(op.name || "").toLowerCase();
-    var wires = op.wires.slice().sort(function(a, b) { return a - b; });
-    var y = topPadding + wires[0] * wireGap;
+    var wires = op.wires.slice();
+    var bounds = getWireBounds(wires, topPadding, wireGap);
+    var y = bounds.topY;
 
     if (name === "measure") {
         return renderMeasureGate(op, x, y, classicalY);
     }
 
     if (wires.length === 1) {
-        return renderSingleGate(op, x, y);
+        return renderSingleGate(op, x, getWireY(wires[0], topPadding, wireGap));
     }
 
     if (name === "cx") {
-        var targetY = topPadding + wires[1] * wireGap;
-        return renderControlledGate(op, x, wireGap, topPadding, name) +
-            '<div class="circuit-target" style="left:' + x + 'px;top:' + targetY + 'px;--target-color:' + getConnectorColor(name) + ';"></div>';
+        return '<div class="circuit-connector-line" style="left:' + x + 'px;top:' + bounds.topY + 'px;height:' + (bounds.bottomY - bounds.topY) + 'px;--connector-color:' + getConnectorColor(name) + ';"></div>' +
+            '<div class="circuit-control-dot" style="left:' + x + 'px;top:' + getWireY(wires[0], topPadding, wireGap) + 'px;--connector-color:' + getConnectorColor(name) + ';"></div>' +
+            '<div class="circuit-target" style="left:' + x + 'px;top:' + getWireY(wires[1], topPadding, wireGap) + 'px;--target-color:' + getConnectorColor(name) + ';"></div>';
     }
 
     if (name === "cz") {
@@ -1626,36 +1647,30 @@ function renderCircuitOperation(op, x, wireGap, topPadding, classicalY) {
     }
 
     if (name === "ccx") {
-        var ccxTargetY = topPadding + wires[wires.length - 1] * wireGap;
-        var html = '<div class="circuit-connector-line" style="left:' + x + 'px;top:' + y + 'px;height:' + (ccxTargetY - y) + 'px;--connector-color:' + getConnectorColor(name) + ';"></div>';
-        html += '<div class="circuit-control-dot" style="left:' + x + 'px;top:' + (topPadding + wires[0] * wireGap) + 'px;--connector-color:' + getConnectorColor(name) + ';"></div>';
-        html += '<div class="circuit-control-dot" style="left:' + x + 'px;top:' + (topPadding + wires[1] * wireGap) + 'px;--connector-color:' + getConnectorColor(name) + ';"></div>';
-        html += '<div class="circuit-target" style="left:' + x + 'px;top:' + ccxTargetY + 'px;--target-color:' + getConnectorColor(name) + ';"></div>';
+        var html = '<div class="circuit-connector-line" style="left:' + x + 'px;top:' + bounds.topY + 'px;height:' + (bounds.bottomY - bounds.topY) + 'px;--connector-color:' + getConnectorColor(name) + ';"></div>';
+        html += '<div class="circuit-control-dot" style="left:' + x + 'px;top:' + getWireY(wires[0], topPadding, wireGap) + 'px;--connector-color:' + getConnectorColor(name) + ';"></div>';
+        html += '<div class="circuit-control-dot" style="left:' + x + 'px;top:' + getWireY(wires[1], topPadding, wireGap) + 'px;--connector-color:' + getConnectorColor(name) + ';"></div>';
+        html += '<div class="circuit-target" style="left:' + x + 'px;top:' + getWireY(wires[2], topPadding, wireGap) + 'px;--target-color:' + getConnectorColor(name) + ';"></div>';
         return html;
     }
 
     if (name === "swap") {
         var swapColor = getConnectorColor(name);
-        var swapTopY = topPadding + wires[0] * wireGap;
-        var swapBottomY = topPadding + wires[1] * wireGap;
-        return '<div class="circuit-connector-line" style="left:' + x + 'px;top:' + swapTopY + 'px;height:' + (swapBottomY - swapTopY) + 'px;--connector-color:' + swapColor + ';"></div>' +
-            '<div class="circuit-swap-mark" style="left:' + x + 'px;top:' + swapTopY + 'px;--connector-color:' + swapColor + ';"></div>' +
-            '<div class="circuit-swap-mark" style="left:' + x + 'px;top:' + swapBottomY + 'px;--connector-color:' + swapColor + ';"></div>';
+        return '<div class="circuit-connector-line" style="left:' + x + 'px;top:' + bounds.topY + 'px;height:' + (bounds.bottomY - bounds.topY) + 'px;--connector-color:' + swapColor + ';"></div>' +
+            '<div class="circuit-swap-mark" style="left:' + x + 'px;top:' + getWireY(wires[0], topPadding, wireGap) + 'px;--connector-color:' + swapColor + ';"></div>' +
+            '<div class="circuit-swap-mark" style="left:' + x + 'px;top:' + getWireY(wires[1], topPadding, wireGap) + 'px;--connector-color:' + swapColor + ';"></div>';
     }
 
     if (name === "cswap") {
         var cswapColor = getConnectorColor(name);
-        var cswapControlY = topPadding + wires[0] * wireGap;
-        var cswapFirstY = topPadding + wires[1] * wireGap;
-        var cswapSecondY = topPadding + wires[2] * wireGap;
-        var cswapHtml = '<div class="circuit-connector-line" style="left:' + x + 'px;top:' + cswapControlY + 'px;height:' + (cswapSecondY - cswapControlY) + 'px;--connector-color:' + cswapColor + ';"></div>';
-        cswapHtml += '<div class="circuit-control-dot" style="left:' + x + 'px;top:' + cswapControlY + 'px;--connector-color:' + cswapColor + ';"></div>';
-        cswapHtml += '<div class="circuit-swap-mark" style="left:' + x + 'px;top:' + cswapFirstY + 'px;--connector-color:' + cswapColor + ';"></div>';
-        cswapHtml += '<div class="circuit-swap-mark" style="left:' + x + 'px;top:' + cswapSecondY + 'px;--connector-color:' + cswapColor + ';"></div>';
+        var cswapHtml = '<div class="circuit-connector-line" style="left:' + x + 'px;top:' + bounds.topY + 'px;height:' + (bounds.bottomY - bounds.topY) + 'px;--connector-color:' + cswapColor + ';"></div>';
+        cswapHtml += '<div class="circuit-control-dot" style="left:' + x + 'px;top:' + getWireY(wires[0], topPadding, wireGap) + 'px;--connector-color:' + cswapColor + ';"></div>';
+        cswapHtml += '<div class="circuit-swap-mark" style="left:' + x + 'px;top:' + getWireY(wires[1], topPadding, wireGap) + 'px;--connector-color:' + cswapColor + ';"></div>';
+        cswapHtml += '<div class="circuit-swap-mark" style="left:' + x + 'px;top:' + getWireY(wires[2], topPadding, wireGap) + 'px;--connector-color:' + cswapColor + ';"></div>';
         return cswapHtml;
     }
 
-    return renderSingleGate(op, x, topPadding + wires[0] * wireGap);
+    return renderSingleGate(op, x, getWireY(wires[0], topPadding, wireGap));
 }
 
 function fitCircuitDiagram(containerOrId) {
@@ -1750,7 +1765,7 @@ function downloadEncryptedQASM() {
         return;
     }
     try {
-        var qasm = state.encryptedCircuit.exportQASM();
+        var qasm = ENCRYPTED_QASM_MARKER + "\n" + state.encryptedCircuit.exportQASM();
         downloadFile(qasm, "encrypted_circuit.qasm", "text/plain");
         showToast("Encrypted QASM downloaded", "success");
     } catch(e) {
@@ -1780,6 +1795,10 @@ function handleEncrypt() {
     state.circuitInput = document.getElementById("qasm-input").value.trim();
     if (!state.circuitInput) {
         showToast("Please enter a quantum circuit", "error");
+        return;
+    }
+    if (state.circuitInput.indexOf(ENCRYPTED_QASM_MARKER) !== -1) {
+        showToast("This QASM is already an encrypted export. Use the original QASM here, or use decryption on encrypted measurements instead.", "error");
         return;
     }
 
