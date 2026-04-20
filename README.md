@@ -1,104 +1,95 @@
-# CloaQ
+# CloaQ Client-Only Philosophy
 
-CloaQ is packaged as a single Dockerized web application with:
+## Why Browser-Only?
 
-- a React frontend in `frontend/`
-- a FastAPI backend in `backend/`
+This document captures the design philosophy behind the client-only version of CloaQ, inspired by [Making Security Tools Accessible: Why I Chose the Browser](https://blog.anantshri.info/making-security-tools-accessible-why-i-chose-the-browser/) by Anant Shrivastava.
 
-The container serves the website and API together on port `8000`.
+---
 
-## Run the public image
+## The Problem with the Current Setup
 
-If the public image has already been published, the simplest way to run CloaQ is:
+CloaQ's original architecture requires:
 
-```bash
-docker run --rm -p 8000:8000 cloaq/cloaq:latest
-```
+- **Docker** for containerization
+- **Python 3.11** with Qiskit for quantum simulation
+- **Node.js 20** for building the React frontend
+- **Vite** as a build tool and dev server
+- **npm** for frontend dependency management
+- **pip** for Python dependency management
+- **A multi-stage Docker build** to produce a production image
 
-Then open:
+This is a robust production setup, but it creates a high barrier to entry. Someone who just wants to see how quantum circuit encryption works shouldn't need to install Docker, pull a 1GB+ image, or understand container orchestration.
 
-```text
-http://localhost:8000
-```
+> "We keep bringing bazookas to wrestling matches."
 
-Notes:
+---
 
-- The container logs may show `0.0.0.0:8000`. That is the internal bind address inside Docker.
-- In your browser, use `localhost:8000`, not `0.0.0.0:8000`.
-- `--rm` removes the stopped container automatically when you exit it.
+## Five Principles for Client-Only Tools
 
-## Run from source with Docker Compose
+### 1. Zero Setup
 
-To build and run the app from this repository:
+No Docker. No Node. No Python. No build step. No terminal commands. Open `index.html` in any browser and it works. The browser is the only interface nearly everyone already has.
 
-```bash
-docker compose up --build
-```
+### 2. Privacy by Architecture
 
-Then open:
+No backend means no data to breach. All quantum circuit simulation, encryption, and decryption happens entirely in the user's browser. No QASM input is ever sent to a server. No encryption keys are transmitted. No measurement results are stored anywhere.
 
-```text
-http://localhost:8000
-```
+> "If I never collect it, I don't have to protect it."
 
-To stop it:
+### 3. Self-Hostable and Offline-Capable
 
-```bash
-docker compose down
-```
+Download the `client_only/` folder, unzip, double-click `index.html`. Works on an airplane. Works behind a firewall. Works on a machine with no internet access (the quantum simulation library is bundled locally).
 
-## Publish the Docker image
+### 4. Verifiable Source
 
-To publish a multi-platform image for both `linux/amd64` and `linux/arm64`:
+A single HTML file. No transpilation, no bundling, no minification of application code. Users can View Source, read every line, and verify exactly what the tool does. No hidden dependencies, no opaque build artifacts.
 
-```bash
-docker login
-docker buildx create --use --name cloaq-builder
-docker buildx build --platform linux/amd64,linux/arm64 -t cloaq/cloaq:latest --push .
-```
+### 5. No Tracking, No Analytics, No Server
 
-To verify the published image:
+No cookies. No localStorage unless the user explicitly requests it. No API calls. No telemetry. The tool respects the user's privacy not by policy, but by architecture — there is simply no mechanism to collect data.
 
-```bash
-docker buildx imagetools inspect cloaq/cloaq:latest
-```
+---
 
-You should see entries for:
+## How CloaQ Applies These Principles
 
-- `linux/amd64`
-- `linux/arm64`
+### What Changed
 
-## Repository layout
+| Aspect | Docker Version | Client-Only Version |
+|--------|---------------|-------------------|
+| Runtime | Docker container (800MB+) | Single HTML file + JS library |
+| Quantum simulation | Qiskit (Python) | quantum-circuit (JavaScript) |
+| Frontend | React + Vite + Tailwind | Vanilla HTML/CSS/JS |
+| Server | FastAPI + Uvicorn | None |
+| Build step | Multi-stage Dockerfile | None |
+| Network requests | API calls to backend | None (library is bundled) |
+| Deployment | Docker registry | Any static file host or local filesystem |
 
-```text
-backend/   FastAPI application
-frontend/  React/Vite application
-Dockerfile Combined production image
-compose.yaml Local Docker Compose setup
-```
+### What Stayed the Same
 
-## Local development without Docker
+- The encryption algorithm (same gates, same key format)
+- The decryption algorithm (same LIFO gate reversal)
+- The encryption key format (`{gate_index}#{qubits}@...`)
+- The 3-step user flow (Input → Encrypt → Decrypt)
+- Direct decryption for restoring previous sessions
+- Circuit visualization (improved: SVG instead of server-generated PNG)
+- Measurement distribution charts
+- The ability to upload `.qasm` files
 
-Frontend:
+### What Was Added
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+- **Download encrypted QASM** — export the obfuscated circuit as a `.qasm` file for use in other tools
+- **Zero deployment** — works from the filesystem with no server at all
 
-Backend:
+### Trade-offs Acknowledged
 
-```bash
-cd backend
-python -m venv .venv
-. .venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
-```
+- **Performance**: JavaScript quantum simulation is slower than Qiskit's optimized C++ backend. For the small circuits (3-10 qubits) typical of CloaQ, this is acceptable.
+- **Library size**: The `quantum-circuit` library is ~14MB. First load takes a moment. This is the price of offline capability.
+- **Not for power users**: This is an on-ramp for understanding quantum circuit encryption, not a replacement for production-grade quantum computing frameworks.
 
-On Windows PowerShell, activate the virtual environment with:
+---
 
-```powershell
-.venv\Scripts\Activate.ps1
-```
+## The Pocket Knife
+
+> "You don't always need the bazooka. Sometimes, all it takes is a well-sharpened pocket knife."
+
+The Docker-based CloaQ is the bazooka — full-featured, production-ready, and heavy. The client-only version is the pocket knife — lightweight, always available, and surprisingly capable for the job at hand.
