@@ -111,6 +111,152 @@ h3 { font-size: 0.875rem; font-weight: 500; }
     from { filter: drop-shadow(0 0 10px hsl(185 100% 55% / 0.3)); }
     to   { filter: drop-shadow(0 0 25px hsl(185 100% 55% / 0.6)); }
 }
+.hero-title-wrap {
+    display: flex;
+    justify-content: center;
+}
+.hero-title {
+    position: relative;
+    width: min(100%, 42rem);
+    min-height: 8.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.hero-title-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.55rem;
+    transition: opacity 0.9s ease, filter 0.9s ease, transform 0.9s ease;
+}
+.hero-title-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: 0.7rem;
+    row-gap: 0.15rem;
+    font-size: 3rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+    color: var(--foreground);
+}
+.hero-title-highlight {
+    opacity: 1;
+}
+.hero-title-phrase {
+    opacity: 1;
+    filter: blur(0);
+}
+.hero-title-wordmark {
+    opacity: 0;
+    transform: scale(0.97);
+}
+.hero-title-wordmark .hero-title-line {
+    gap: 0.06em;
+    font-size: 4.25rem;
+    font-weight: 800;
+    letter-spacing: -0.065em;
+}
+.hero-title-fragment {
+    display: inline-block;
+    will-change: transform;
+    animation: hero-fragment-pulse 2.35s ease-in-out infinite;
+}
+.hero-title-tail-hidden {
+    visibility: hidden;
+}
+.hero-frag-q {
+    color: var(--quantum-glow);
+    text-shadow: 0 0 18px hsl(185 100% 55% / 0.55), 0 0 32px hsl(185 100% 55% / 0.22);
+    animation-delay: 0.2s;
+}
+.hero-frag-o {
+    color: var(--accent);
+    animation-delay: 0.5s;
+}
+.hero-frag-cl,
+.hero-frag-a {
+    color: var(--primary);
+}
+.hero-frag-cl { animation-delay: 0.8s; }
+.hero-frag-a { animation-delay: 1.1s; }
+.hero-word-piece {
+    display: inline-block;
+    opacity: 0;
+    transition: transform 1s ease-in-out, opacity 1s ease-in-out;
+}
+.hero-word-cl {
+    color: var(--primary);
+    transform: translateY(5rem);
+    transition-delay: 0s;
+}
+.hero-word-o {
+    color: var(--accent);
+    transform: translate(7.5rem, -2.5rem);
+    transition-delay: 0.1s;
+}
+.hero-word-a {
+    color: var(--primary);
+    transform: translate(11rem, 5rem);
+    transition-delay: 0.2s;
+}
+.hero-word-q {
+    position: relative;
+    color: var(--quantum-glow);
+    text-shadow: 0 0 20px hsl(185 100% 55% / 0.55), 0 0 38px hsl(185 100% 55% / 0.25);
+    transform: translate(-11rem, -2.5rem);
+    transition-delay: 0.3s;
+}
+.hero-word-q-dot {
+    position: absolute;
+    top: 0.2rem;
+    right: -0.15rem;
+    width: 0.62rem;
+    height: 0.62rem;
+    border-radius: 999px;
+    background: var(--quantum);
+    box-shadow: 0 0 12px hsl(174 71% 56% / 0.75), 0 0 24px hsl(185 100% 55% / 0.35);
+    animation: hero-q-dot-pulse 1.8s ease-in-out infinite;
+}
+#hero-title[data-phase="1"] .hero-title-phrase {
+    opacity: 0.22;
+    filter: blur(2px);
+}
+#hero-title[data-phase="2"] .hero-title-phrase {
+    opacity: 0;
+    filter: blur(8px);
+}
+#hero-title[data-phase="1"] .hero-title-highlight {
+    opacity: 0.2;
+    filter: blur(1px);
+}
+#hero-title[data-phase="2"] .hero-title-highlight {
+    opacity: 0;
+    filter: blur(6px);
+}
+#hero-title[data-phase="1"] .hero-title-wordmark,
+#hero-title[data-phase="2"] .hero-title-wordmark {
+    opacity: 1;
+    transform: scale(1);
+}
+#hero-title[data-phase="1"] .hero-word-piece,
+#hero-title[data-phase="2"] .hero-word-piece {
+    opacity: 1;
+    transform: translate(0, 0);
+}
+@keyframes hero-fragment-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+@keyframes hero-q-dot-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.45); opacity: 0.55; }
+}
 
 /* Buttons */
 button {
@@ -680,6 +826,26 @@ textarea:focus, input[type="text"]:focus {
     .step-labels { gap: 2rem; }
     h1 { font-size: 2rem; }
     .logo { font-size: 2.5rem; }
+    .hero-title {
+        min-height: 6.75rem;
+    }
+    .hero-title-line {
+        font-size: 2.2rem;
+        column-gap: 0.5rem;
+    }
+    .hero-title-wordmark .hero-title-line {
+        font-size: 3.2rem;
+    }
+    .hero-word-cl { transform: translateY(3.5rem); }
+    .hero-word-o { transform: translate(4.8rem, -1.8rem); }
+    .hero-word-a { transform: translate(6.8rem, 3.5rem); }
+    .hero-word-q { transform: translate(-6.8rem, -1.8rem); }
+    .hero-word-q-dot {
+        top: 0.15rem;
+        right: -0.08rem;
+        width: 0.5rem;
+        height: 0.5rem;
+    }
     .container { padding: 1rem; }
     .circuit-svg-container {
         padding: 1rem;
@@ -698,7 +864,38 @@ textarea:focus, input[type="text"]:focus {
 <div class="min-h-screen container">
     <!-- Header -->
     <header style="text-align:center; margin-bottom:3rem; padding-top:1.5rem;">
-        <div class="logo">CloaQ</div>
+        <div class="hero-title-wrap">
+            <div id="hero-title" class="hero-title" data-phase="0" aria-label="Quantum Obfuscation Classical Amendment, CloaQ">
+                <div class="hero-title-layer hero-title-phrase" aria-hidden="true">
+                    <div class="hero-title-line">
+                        <span>Quantum</span>
+                        <span>Obfuscation</span>
+                    </div>
+                    <div class="hero-title-line">
+                        <span>Classical</span>
+                        <span>Amendment</span>
+                    </div>
+                </div>
+                <div class="hero-title-layer hero-title-highlight" aria-hidden="true">
+                    <div class="hero-title-line">
+                        <span><span class="hero-title-fragment hero-frag-q">Q</span><span class="hero-title-tail-hidden">uantum</span></span>
+                        <span><span class="hero-title-fragment hero-frag-o">O</span><span class="hero-title-tail-hidden">bfuscation</span></span>
+                    </div>
+                    <div class="hero-title-line">
+                        <span><span class="hero-title-fragment hero-frag-cl">Cl</span><span class="hero-title-tail-hidden">assical</span></span>
+                        <span><span class="hero-title-fragment hero-frag-a">A</span><span class="hero-title-tail-hidden">mendment</span></span>
+                    </div>
+                </div>
+                <div class="hero-title-layer hero-title-wordmark" aria-hidden="true">
+                    <div class="hero-title-line">
+                        <span class="hero-word-piece hero-word-cl">Cl</span>
+                        <span class="hero-word-piece hero-word-o">o</span>
+                        <span class="hero-word-piece hero-word-a">a</span>
+                        <span class="hero-word-piece hero-word-q">Q<span class="hero-word-q-dot" aria-hidden="true"></span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
         <p class="muted" style="font-size:1.125rem; max-width:36rem; margin:1.5rem auto 0;">
             Quantum encryption (Q) meets classical decryption (Cl) &mdash; Visualize and secure your quantum circuits
         </p>
@@ -997,7 +1194,45 @@ var LOCK_ICON_ON_ACCENT_SVG =
 // ============================================================
 // Initialize
 // ============================================================
+var heroTitleInterval = null;
+var heroTitleTimeouts = [];
+
+function clearHeroTitleTimers() {
+    if (heroTitleInterval) {
+        clearInterval(heroTitleInterval);
+        heroTitleInterval = null;
+    }
+    while (heroTitleTimeouts.length) {
+        clearTimeout(heroTitleTimeouts.pop());
+    }
+}
+
+function setHeroTitlePhase(phase) {
+    var heroTitle = document.getElementById("hero-title");
+    if (heroTitle) {
+        heroTitle.setAttribute("data-phase", String(phase));
+    }
+}
+
+function runHeroTitleCycle() {
+    setHeroTitlePhase(0);
+    heroTitleTimeouts.push(setTimeout(function() {
+        setHeroTitlePhase(1);
+    }, 3000));
+    heroTitleTimeouts.push(setTimeout(function() {
+        setHeroTitlePhase(2);
+    }, 6000));
+}
+
+function startHeroTitleAnimation() {
+    if (!document.getElementById("hero-title")) return;
+    clearHeroTitleTimers();
+    runHeroTitleCycle();
+    heroTitleInterval = setInterval(runHeroTitleCycle, 11000);
+}
+
 document.getElementById("qasm-input").value = DEFAULT_QASM;
+startHeroTitleAnimation();
 
 if (typeof window !== "undefined" && window.addEventListener) {
     window.addEventListener("resize", function() {
