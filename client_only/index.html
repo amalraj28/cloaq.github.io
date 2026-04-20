@@ -542,19 +542,19 @@ textarea:focus, input[type="text"]:focus {
 }
 .circuit-swap-mark {
     position: absolute;
-    width: 2rem;
-    height: 2rem;
-    margin-left: -1rem;
-    margin-top: -1rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-left: -1.125rem;
+    margin-top: -1.125rem;
 }
 .circuit-swap-mark::before,
 .circuit-swap-mark::after {
     content: "";
     position: absolute;
-    left: 0.9rem;
+    left: 1rem;
     top: 0;
-    width: 0.26rem;
-    height: 2rem;
+    width: 0.28rem;
+    height: 2.25rem;
     background: var(--connector-color, hsl(219 45% 32%));
     border-radius: 999px;
 }
@@ -1476,7 +1476,7 @@ function getConnectorColor(name) {
     var normalized = String(name || "").toLowerCase();
 
     if (normalized === "cz") return "hsl(202 91% 61%)";
-    if (normalized === "swap" || normalized === "cswap") return "hsl(216 22% 44%)";
+    if (normalized === "swap" || normalized === "cswap") return "hsl(224 82% 39%)";
 
     return "hsl(224 82% 39%)";
 }
