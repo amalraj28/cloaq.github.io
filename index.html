@@ -901,6 +901,19 @@ textarea:focus, input[type="text"]:focus {
         scrollbar-width: thin;
         scrollbar-color: hsl(185 100% 55% / 0.75) hsl(220 20% 14% / 0.9);
     }
+    textarea,
+    .data-box,
+    .overflow-auto {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    textarea::-webkit-scrollbar,
+    .data-box::-webkit-scrollbar,
+    .overflow-auto::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
     .grid-2 { grid-template-columns: 1fr; }
     .container { padding: 1rem; overflow-x: clip; }
     .step-labels { gap: 2rem; }
