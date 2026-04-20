@@ -310,17 +310,252 @@ textarea:focus, input[type="text"]:focus {
     max-width: 3rem;
 }
 
-/* SVG circuit container */
+/* Circuit renderer */
 .circuit-svg-container {
-    border: 1px solid var(--quantum-border);
-    border-radius: var(--radius);
-    padding: 1rem;
-    overflow-x: auto;
-    background: hsl(220 20% 10%);
-    margin-top: 0.5rem;
     display: none;
+    margin-top: 0.75rem;
+    padding: 1.25rem;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: hsl(0 0% 97%);
+    box-shadow: inset 0 0 0 1px hsl(220 15% 88%);
 }
-.circuit-svg-container svg { max-width: 100%; height: auto; }
+.circuit-fit {
+    position: relative;
+    width: 100%;
+}
+.circuit-stage {
+    position: relative;
+    transform-origin: top left;
+    color: hsl(220 25% 10%);
+    font-family: inherit;
+}
+.circuit-wire,
+.circuit-classical-line {
+    position: absolute;
+    left: 7.4rem;
+    right: 1rem;
+    height: 0.28rem;
+    background: hsl(220 25% 5%);
+    transform: translateY(-50%);
+}
+.circuit-classical-line {
+    left: 5.1rem;
+}
+.circuit-classical-line.secondary {
+    background: hsl(212 20% 60%);
+}
+.circuit-classical-line.primary {
+    background: hsl(212 20% 55%);
+}
+.circuit-wire-label,
+.circuit-classical-label,
+.circuit-classical-size,
+.circuit-classical-bit {
+    position: absolute;
+    color: hsl(220 25% 8%);
+    line-height: 1;
+}
+.circuit-wire-label {
+    left: 2rem;
+    font-size: 2.85rem;
+    font-style: italic;
+}
+.circuit-wire-label sub {
+    font-size: 0.6em;
+    vertical-align: -0.2em;
+}
+.circuit-classical-label {
+    left: 2.15rem;
+    font-size: calc(2.8rem + 2px);
+}
+.circuit-classical-size {
+    left: 12rem;
+    font-size: calc(1.95rem + 2px);
+    font-weight: 600;
+}
+.circuit-classical-slash {
+    position: absolute;
+    left: 10rem;
+    width: 3rem;
+    height: calc(1.5rem + 2px);
+}
+.circuit-classical-slash::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 0.22rem;
+    background: hsl(212 20% 55%);
+    transform: rotate(-58deg);
+    transform-origin: left center;
+}
+.circuit-classical-slash::after { top: 2rem; }
+.circuit-gate {
+    position: absolute;
+    width: 5.4rem;
+    height: 5.4rem;
+    margin-left: -2.7rem;
+    margin-top: -2.7rem;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(2.35rem + 2px);
+    line-height: 1;
+    color: #fff;
+    box-shadow: 0 0.3rem 1rem hsl(220 20% 20% / 0.12);
+}
+.circuit-gate .gate-main {
+    position: relative;
+    z-index: 1;
+}
+.circuit-gate .gate-main .gate-subscript {
+    font-size: 0.6em;
+    vertical-align: -0.18em;
+}
+.circuit-gate .gate-param {
+    position: relative;
+    z-index: 1;
+    margin-top: 0.35rem;
+    font-size: calc(0.94rem + 2px);
+    letter-spacing: 0.01em;
+}
+.gate-h { background: hsl(355 100% 64%); color: hsl(220 25% 10%); }
+.gate-x,
+.gate-cx-box,
+.gate-ccx-box { background: hsl(224 82% 39%); }
+.gate-rx,
+.gate-ry { background: hsl(329 73% 39%); }
+.gate-rz { background: hsl(203 89% 59%); color: hsl(220 25% 10%); }
+.gate-s,
+.gate-z,
+.gate-y,
+.gate-default { background: hsl(219 45% 32%); }
+.gate-measure {
+    background: hsl(0 0% 73%);
+    color: hsl(220 25% 8%);
+}
+.measurement-icon {
+    position: relative;
+    width: 3.75rem;
+    height: 3.05rem;
+}
+.measurement-arc {
+    position: absolute;
+    left: 0.05rem;
+    top: 0.45rem;
+    width: 3.05rem;
+    height: 1.7rem;
+    border: 0.34rem solid currentColor;
+    border-bottom: 0;
+    border-radius: 2rem 2rem 0 0;
+}
+.measurement-needle {
+    position: absolute;
+    left: 1.95rem;
+    top: 1.35rem;
+    width: 1.95rem;
+    height: 0.3rem;
+    background: currentColor;
+    border-radius: 999px;
+    transform: rotate(-46deg);
+    transform-origin: left center;
+}
+.circuit-connector-line {
+    position: absolute;
+    width: 0.38rem;
+    margin-left: -0.19rem;
+    border-radius: 999px;
+    background: var(--connector-color, hsl(224 82% 39%));
+}
+.circuit-control-dot,
+.circuit-phase-dot {
+    position: absolute;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-left: -0.55rem;
+    margin-top: -0.55rem;
+    border-radius: 50%;
+    background: var(--connector-color, hsl(224 82% 39%));
+}
+.circuit-target {
+    position: absolute;
+    width: 3.4rem;
+    height: 3.4rem;
+    margin-left: -1.7rem;
+    margin-top: -1.7rem;
+    border-radius: 50%;
+    background: var(--target-color, hsl(224 82% 39%));
+}
+.circuit-target::before,
+.circuit-target::after {
+    content: "";
+    position: absolute;
+    background: #fff;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+}
+.circuit-target::before {
+    width: 0.24rem;
+    height: 2.15rem;
+}
+.circuit-target::after {
+    width: 2.15rem;
+    height: 0.24rem;
+}
+.circuit-swap-mark {
+    position: absolute;
+    width: 2rem;
+    height: 2rem;
+    margin-left: -1rem;
+    margin-top: -1rem;
+}
+.circuit-swap-mark::before,
+.circuit-swap-mark::after {
+    content: "";
+    position: absolute;
+    left: 0.9rem;
+    top: 0;
+    width: 0.26rem;
+    height: 2rem;
+    background: var(--connector-color, hsl(219 45% 32%));
+    border-radius: 999px;
+}
+.circuit-swap-mark::before { transform: rotate(45deg); }
+.circuit-swap-mark::after { transform: rotate(-45deg); }
+.circuit-measure-link {
+    position: absolute;
+    width: 1rem;
+    margin-left: -0.5rem;
+}
+.circuit-measure-link-line {
+    position: absolute;
+    top: 0;
+    width: 0.26rem;
+    border-radius: 999px;
+    background: hsl(212 20% 58%);
+}
+.circuit-measure-link-line.left { left: 0.14rem; }
+.circuit-measure-link-line.right { right: 0.14rem; }
+.circuit-measure-link-arrow {
+    position: absolute;
+    left: 50%;
+    bottom: -0.65rem;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 0.9rem solid transparent;
+    border-right: 0.9rem solid transparent;
+    border-top: 1.35rem solid hsl(212 20% 58%);
+}
+.circuit-classical-bit {
+    font-size: calc(0.95rem + 6px);
+    transform: translateX(1.15rem);
+}
 
 /* Toast notifications */
 #toast-container {
@@ -399,6 +634,10 @@ textarea:focus, input[type="text"]:focus {
     h1 { font-size: 2rem; }
     .logo { font-size: 2.5rem; }
     .container { padding: 1rem; }
+    .circuit-svg-container {
+        padding: 1rem;
+        border-radius: 1rem;
+    }
 }
     </style>
 </head>
@@ -670,8 +909,6 @@ var state = {
     encryptionKey: null,
     originalCircuit: null,   // QuantumCircuit object
     encryptedCircuit: null,  // QuantumCircuit object
-    originalSVG: null,
-    encryptedSVG: null,
     // Decryption results
     decryptedResult: null
 };
@@ -680,6 +917,18 @@ var state = {
 // Initialize
 // ============================================================
 document.getElementById("qasm-input").value = DEFAULT_QASM;
+
+if (typeof window !== "undefined" && window.addEventListener) {
+    window.addEventListener("resize", function() {
+        var ids = ["orig-circuit-svg", "enc-circuit-svg"];
+        for (var i = 0; i < ids.length; i++) {
+            var el = document.getElementById(ids[i]);
+            if (el && el.style.display === "block") {
+                fitCircuitDiagram(el);
+            }
+        }
+    });
+}
 
 // ============================================================
 // UI Helpers
@@ -744,7 +993,11 @@ function handleFileUpload(event) {
 
 function toggleCircuit(type) {
     var el = document.getElementById(type === "orig" ? "orig-circuit-svg" : "enc-circuit-svg");
-    el.style.display = el.style.display === "block" ? "none" : "block";
+    var isOpening = el.style.display !== "block";
+    el.style.display = isOpening ? "block" : "none";
+    if (isOpening) {
+        fitCircuitDiagram(el);
+    }
 }
 
 function setButtonLoading(btnId, loading, text) {
@@ -1090,6 +1343,312 @@ function renderChart(measurements, containerId, isEncrypted) {
 }
 
 // ============================================================
+// Circuit Diagram Rendering
+// ============================================================
+
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function formatGateParameter(options) {
+    if (!options || !options.params) return "";
+
+    var paramKeys = Object.keys(options.params);
+    if (paramKeys.length === 0) return "";
+
+    var rawValue = options.params[paramKeys[0]];
+    var numericValue = Number(rawValue);
+
+    if (isFinite(numericValue)) {
+        return numericValue.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+    }
+
+    return String(rawValue);
+}
+
+function getGateDisplay(name) {
+    var normalized = String(name || "").toLowerCase();
+    var map = {
+        h: { className: "gate-h", label: "H" },
+        x: { className: "gate-x", label: "X" },
+        y: { className: "gate-y", label: "Y" },
+        z: { className: "gate-z", label: "Z" },
+        s: { className: "gate-s", label: "S" },
+        rx: { className: "gate-rx", label: 'R<span class="gate-subscript">x</span>' },
+        ry: { className: "gate-ry", label: 'R<span class="gate-subscript">y</span>' },
+        rz: { className: "gate-rz", label: 'R<span class="gate-subscript">z</span>' }
+    };
+
+    return map[normalized] || {
+        className: "gate-default",
+        label: escapeHtml(normalized.toUpperCase() || "?")
+    };
+}
+
+function getConnectorColor(name) {
+    var normalized = String(name || "").toLowerCase();
+
+    if (normalized === "cz") return "hsl(202 91% 61%)";
+    if (normalized === "swap" || normalized === "cswap") return "hsl(216 22% 44%)";
+
+    return "hsl(224 82% 39%)";
+}
+
+function extractCircuitOperations(circuit) {
+    var savedData = circuit.save();
+    var gates = savedData.gates || [];
+    var numWires = savedData.numQubits || gates.length;
+    var numCols = 0;
+
+    for (var wire = 0; wire < gates.length; wire++) {
+        if (gates[wire] && gates[wire].length > numCols) numCols = gates[wire].length;
+    }
+
+    var columns = [];
+    for (var col = 0; col < numCols; col++) {
+        var seenIds = {};
+        var operations = [];
+
+        for (var currentWire = 0; currentWire < numWires; currentWire++) {
+            var gate = gates[currentWire] && gates[currentWire][col];
+            if (!gate || seenIds[gate.id]) continue;
+
+            var gateWires = [];
+            for (var lookupWire = 0; lookupWire < numWires; lookupWire++) {
+                var siblingGate = gates[lookupWire] && gates[lookupWire][col];
+                if (siblingGate && siblingGate.id === gate.id) {
+                    gateWires.push(lookupWire);
+                }
+            }
+
+            gateWires.sort(function(a, b) { return a - b; });
+            seenIds[gate.id] = true;
+
+            operations.push({
+                id: gate.id,
+                name: gate.name,
+                wires: gateWires,
+                options: gate.options || {},
+                column: col
+            });
+        }
+
+        operations.sort(function(a, b) {
+            return a.wires[0] - b.wires[0];
+        });
+
+        columns.push(operations);
+    }
+
+    var classicalBits = 0;
+    for (var columnIndex = 0; columnIndex < columns.length; columnIndex++) {
+        for (var opIndex = 0; opIndex < columns[columnIndex].length; opIndex++) {
+            var op = columns[columnIndex][opIndex];
+            if (op.name === "measure" && op.options && op.options.creg) {
+                classicalBits = Math.max(classicalBits, Number(op.options.creg.bit) + 1);
+            }
+        }
+    }
+
+    if (!classicalBits) {
+        var cregNames = Object.keys(savedData.cregs || {});
+        if (cregNames.length > 0 && Array.isArray(savedData.cregs[cregNames[0]])) {
+            classicalBits = savedData.cregs[cregNames[0]].length;
+        }
+    }
+
+    if (!classicalBits) classicalBits = numWires;
+
+    return {
+        numWires: numWires,
+        numCols: Math.max(numCols, 1),
+        classicalBits: classicalBits,
+        columns: columns
+    };
+}
+
+function renderSingleGate(op, x, y) {
+    var gate = getGateDisplay(op.name);
+    var param = formatGateParameter(op.options);
+    var html = '<div class="circuit-gate ' + gate.className + '" style="left:' + x + 'px;top:' + y + 'px;">';
+    html += '<span class="gate-main">' + gate.label + '</span>';
+    if (param) {
+        html += '<span class="gate-param">' + escapeHtml(param) + '</span>';
+    }
+    html += '</div>';
+    return html;
+}
+
+function renderMeasureGate(op, x, y, classicalY) {
+    var bitIndex = op.options && op.options.creg ? Number(op.options.creg.bit) : op.wires[0];
+    var linkTop = y + 3.2 * 16;
+    var linkHeight = Math.max(classicalY - linkTop - 0.65 * 16, 2 * 16);
+    var html = '';
+
+    html += '<div class="circuit-gate gate-measure" style="left:' + x + 'px;top:' + y + 'px;">';
+    html += '<div class="measurement-icon">';
+    html += '<span class="measurement-arc"></span>';
+    html += '<span class="measurement-needle"></span>';
+    html += '</div>';
+    html += '</div>';
+
+    html += '<div class="circuit-measure-link" style="left:' + x + 'px;top:' + linkTop + 'px;height:' + linkHeight + 'px;">';
+    html += '<span class="circuit-measure-link-line left" style="height:' + linkHeight + 'px;"></span>';
+    html += '<span class="circuit-measure-link-line right" style="height:' + linkHeight + 'px;"></span>';
+    html += '<span class="circuit-measure-link-arrow"></span>';
+    html += '</div>';
+    html += '<div class="circuit-classical-bit" style="left:' + x + 'px;top:' + (classicalY - 1.275 * 16) + 'px;">' + bitIndex + '</div>';
+
+    return html;
+}
+
+function renderControlledGate(op, x, wireGap, topPadding, styleName) {
+    var connectorColor = getConnectorColor(styleName || op.name);
+    var wires = op.wires.slice().sort(function(a, b) { return a - b; });
+    var topY = topPadding + wires[0] * wireGap;
+    var bottomY = topPadding + wires[wires.length - 1] * wireGap;
+    var html = '<div class="circuit-connector-line" style="left:' + x + 'px;top:' + topY + 'px;height:' + (bottomY - topY) + 'px;--connector-color:' + connectorColor + ';"></div>';
+
+    for (var i = 0; i < wires.length; i++) {
+        var y = topPadding + wires[i] * wireGap;
+        html += '<div class="circuit-control-dot" style="left:' + x + 'px;top:' + y + 'px;--connector-color:' + connectorColor + ';"></div>';
+    }
+
+    return html;
+}
+
+function renderCircuitOperation(op, x, wireGap, topPadding, classicalY) {
+    var name = String(op.name || "").toLowerCase();
+    var wires = op.wires.slice().sort(function(a, b) { return a - b; });
+    var y = topPadding + wires[0] * wireGap;
+
+    if (name === "measure") {
+        return renderMeasureGate(op, x, y, classicalY);
+    }
+
+    if (wires.length === 1) {
+        return renderSingleGate(op, x, y);
+    }
+
+    if (name === "cx") {
+        var targetY = topPadding + wires[1] * wireGap;
+        return renderControlledGate(op, x, wireGap, topPadding, name) +
+            '<div class="circuit-target" style="left:' + x + 'px;top:' + targetY + 'px;--target-color:' + getConnectorColor(name) + ';"></div>';
+    }
+
+    if (name === "cz") {
+        return renderControlledGate(op, x, wireGap, topPadding, name);
+    }
+
+    if (name === "ccx") {
+        var ccxTargetY = topPadding + wires[wires.length - 1] * wireGap;
+        var html = '<div class="circuit-connector-line" style="left:' + x + 'px;top:' + y + 'px;height:' + (ccxTargetY - y) + 'px;--connector-color:' + getConnectorColor(name) + ';"></div>';
+        html += '<div class="circuit-control-dot" style="left:' + x + 'px;top:' + (topPadding + wires[0] * wireGap) + 'px;--connector-color:' + getConnectorColor(name) + ';"></div>';
+        html += '<div class="circuit-control-dot" style="left:' + x + 'px;top:' + (topPadding + wires[1] * wireGap) + 'px;--connector-color:' + getConnectorColor(name) + ';"></div>';
+        html += '<div class="circuit-target" style="left:' + x + 'px;top:' + ccxTargetY + 'px;--target-color:' + getConnectorColor(name) + ';"></div>';
+        return html;
+    }
+
+    if (name === "swap") {
+        var swapColor = getConnectorColor(name);
+        var swapTopY = topPadding + wires[0] * wireGap;
+        var swapBottomY = topPadding + wires[1] * wireGap;
+        return '<div class="circuit-connector-line" style="left:' + x + 'px;top:' + swapTopY + 'px;height:' + (swapBottomY - swapTopY) + 'px;--connector-color:' + swapColor + ';"></div>' +
+            '<div class="circuit-swap-mark" style="left:' + x + 'px;top:' + swapTopY + 'px;--connector-color:' + swapColor + ';"></div>' +
+            '<div class="circuit-swap-mark" style="left:' + x + 'px;top:' + swapBottomY + 'px;--connector-color:' + swapColor + ';"></div>';
+    }
+
+    if (name === "cswap") {
+        var cswapColor = getConnectorColor(name);
+        var cswapControlY = topPadding + wires[0] * wireGap;
+        var cswapFirstY = topPadding + wires[1] * wireGap;
+        var cswapSecondY = topPadding + wires[2] * wireGap;
+        var cswapHtml = '<div class="circuit-connector-line" style="left:' + x + 'px;top:' + cswapControlY + 'px;height:' + (cswapSecondY - cswapControlY) + 'px;--connector-color:' + cswapColor + ';"></div>';
+        cswapHtml += '<div class="circuit-control-dot" style="left:' + x + 'px;top:' + cswapControlY + 'px;--connector-color:' + cswapColor + ';"></div>';
+        cswapHtml += '<div class="circuit-swap-mark" style="left:' + x + 'px;top:' + cswapFirstY + 'px;--connector-color:' + cswapColor + ';"></div>';
+        cswapHtml += '<div class="circuit-swap-mark" style="left:' + x + 'px;top:' + cswapSecondY + 'px;--connector-color:' + cswapColor + ';"></div>';
+        return cswapHtml;
+    }
+
+    return renderSingleGate(op, x, topPadding + wires[0] * wireGap);
+}
+
+function fitCircuitDiagram(containerOrId) {
+    var container = typeof containerOrId === "string"
+        ? document.getElementById(containerOrId)
+        : containerOrId;
+
+    if (!container) return;
+
+    var fit = container.querySelector ? container.querySelector(".circuit-fit") : null;
+    var stage = container.querySelector ? container.querySelector(".circuit-stage") : null;
+
+    if (!fit || !stage) return;
+
+    var stageWidth = Number(stage.getAttribute("data-stage-width")) || 0;
+    var stageHeight = Number(stage.getAttribute("data-stage-height")) || 0;
+    if (!stageWidth || !stageHeight) return;
+
+    var availableWidth = Math.max(container.clientWidth - 2, 1);
+    var scale = Math.min(1, availableWidth / stageWidth);
+
+    fit.style.height = (stageHeight * scale) + "px";
+    stage.style.transform = "scale(" + scale + ")";
+}
+
+function renderCircuitDiagram(circuit, containerId) {
+    var container = document.getElementById(containerId);
+    if (!container || !circuit) return;
+
+    var layout = extractCircuitOperations(circuit);
+    var wireStartX = 7.4 * 16;
+    var classicalLineStartX = 5.1 * 16;
+    var gateSize = 5.4 * 16;
+    var firstGateInset = 1.05 * 16;
+    var topPadding = 5.65 * 16;
+    var wireGap = 7.25 * 16;
+    var columnGap = 6.95 * 16;
+    var firstColumnX = wireStartX + (gateSize / 2) + firstGateInset;
+    var classicalY = topPadding + layout.numWires * wireGap + 1.75 * 16;
+    var lastColumnX = firstColumnX + Math.max(layout.numCols - 1, 0) * columnGap;
+    var wireEndX = lastColumnX + (gateSize / 2);
+    var rightWhitespace = 5.6 * 16;
+    var stageWidth = Math.max(46 * 16, wireEndX + rightWhitespace);
+    var stageHeight = classicalY + 3.8 * 16;
+    var wireWidth = Math.max(wireEndX - wireStartX, gateSize);
+    var classicalLineWidth = Math.max(wireEndX - classicalLineStartX, gateSize);
+    var html = '<div class="circuit-fit"><div class="circuit-stage" data-stage-width="' + stageWidth + '" data-stage-height="' + stageHeight + '" style="width:' + stageWidth + 'px;height:' + stageHeight + 'px;">';
+
+    for (var wire = 0; wire < layout.numWires; wire++) {
+        var wireY = topPadding + wire * wireGap;
+        html += '<div class="circuit-wire-label" style="top:' + (wireY - 1.55 * 16) + 'px;">q<sub>' + wire + '</sub></div>';
+        html += '<div class="circuit-wire" style="top:' + wireY + 'px;width:' + wireWidth + 'px;"></div>';
+    }
+
+    html += '<div class="circuit-classical-label" style="top:' + (classicalY - 1.25 * 16) + 'px;">c</div>';
+    html += '<div class="circuit-classical-slash" style="top:' + (classicalY - 0.98 * 16) + 'px;"></div>';
+    html += '<div class="circuit-classical-size" style="top:' + (classicalY - 2.05 * 16) + 'px;">' + layout.classicalBits + '</div>';
+    html += '<div class="circuit-classical-line primary" style="top:' + classicalY + 'px;width:' + classicalLineWidth + 'px;"></div>';
+    html += '<div class="circuit-classical-line secondary" style="top:' + (classicalY + 0.58 * 16) + 'px;width:' + classicalLineWidth + 'px;"></div>';
+
+    for (var col = 0; col < layout.columns.length; col++) {
+        var x = firstColumnX + col * columnGap;
+        for (var opIndex = 0; opIndex < layout.columns[col].length; opIndex++) {
+            html += renderCircuitOperation(layout.columns[col][opIndex], x, wireGap, topPadding, classicalY);
+        }
+    }
+
+    html += '</div></div>';
+    container.innerHTML = html;
+    fitCircuitDiagram(container);
+}
+
+// ============================================================
 // Download QASM
 // ============================================================
 
@@ -1159,18 +1718,6 @@ function handleEncrypt() {
         state.encryptedCircuit = encResult.circuit;
         state.encryptionKey = encResult.key;
 
-        // Generate SVGs
-        try {
-            state.originalSVG = originalCircuit.exportSVG(true);
-        } catch(e) {
-            state.originalSVG = null;
-        }
-        try {
-            state.encryptedSVG = encResult.circuit.exportSVG(true);
-        } catch(e) {
-            state.encryptedSVG = null;
-        }
-
         // Simulate original circuit
         simulateShotsAsync(originalCircuit, DEFAULT_SHOTS,
             function(done, total) {
@@ -1194,13 +1741,8 @@ function handleEncrypt() {
                         document.getElementById("enc-results").textContent =
                             JSON.stringify(encryptedResults, null, 2);
 
-                        // SVGs
-                        if (state.originalSVG) {
-                            document.getElementById("orig-circuit-svg").innerHTML = state.originalSVG;
-                        }
-                        if (state.encryptedSVG) {
-                            document.getElementById("enc-circuit-svg").innerHTML = state.encryptedSVG;
-                        }
+                        renderCircuitDiagram(originalCircuit, "orig-circuit-svg");
+                        renderCircuitDiagram(encResult.circuit, "enc-circuit-svg");
 
                         // Charts
                         renderChart(originalResults, "orig-chart", false);
@@ -1297,8 +1839,6 @@ function resetAll() {
     state.encryptionKey = null;
     state.originalCircuit = null;
     state.encryptedCircuit = null;
-    state.originalSVG = null;
-    state.encryptedSVG = null;
     state.decryptedResult = null;
 
     document.getElementById("qasm-input").value = DEFAULT_QASM;
@@ -1306,6 +1846,8 @@ function resetAll() {
 
     document.getElementById("orig-circuit-svg").style.display = "none";
     document.getElementById("enc-circuit-svg").style.display = "none";
+    document.getElementById("orig-circuit-svg").innerHTML = "";
+    document.getElementById("enc-circuit-svg").innerHTML = "";
 
     updateSteps(1);
     showToast("Ready for new circuit", "info");
