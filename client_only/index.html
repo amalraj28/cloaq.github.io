@@ -49,6 +49,41 @@ body {
     min-height: 100vh;
 }
 
+html {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(185 100% 55% / 0.75) hsl(220 20% 14% / 0.9);
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(185 100% 55% / 0.75) hsl(220 20% 14% / 0.9);
+}
+
+*::-webkit-scrollbar {
+    width: 0.7rem;
+    height: 0.7rem;
+}
+
+*::-webkit-scrollbar-track {
+    background: hsl(220 20% 14% / 0.92);
+    border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, hsl(185 100% 58% / 0.9), hsl(195 100% 48% / 0.82));
+    border: 2px solid hsl(220 25% 10%);
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px hsl(185 100% 65% / 0.15);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, hsl(185 100% 62% / 0.98), hsl(195 100% 52% / 0.9));
+}
+
+*::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
 .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .hide-scrollbar::-webkit-scrollbar { display: none; }
 
