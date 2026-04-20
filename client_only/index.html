@@ -1871,11 +1871,11 @@ function handleDecrypt() {
 
         updateSteps(3);
         setButtonLoading("btn-decrypt", false, "");
-        document.getElementById("btn-decrypt").innerHTML = UNLOCK_ICON_ON_ACCENT_SVG + " Decrypt Circuit";
+        document.getElementById("btn-decrypt").innerHTML = UNLOCK_ICON_ON_ACCENT_SVG + " Decrypt Measurements";
         showToast("Circuit decrypted successfully!", "success");
     } catch(e) {
         setButtonLoading("btn-decrypt", false, "");
-        document.getElementById("btn-decrypt").innerHTML = UNLOCK_ICON_ON_ACCENT_SVG + " Decrypt Circuit";
+        document.getElementById("btn-decrypt").innerHTML = UNLOCK_ICON_ON_ACCENT_SVG + " Decrypt Measurements";
         showToast("Decryption failed: " + e.message, "error");
     }
 }
